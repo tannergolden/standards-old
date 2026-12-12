@@ -380,8 +380,8 @@ stateDiagram-v2
   `chore` type, since the changes it carries keep their own commits. The repository's settings
   leave its description blank, so write the commit's body in the merge box: what the merge brings,
   such as the pull requests it carries by number, and why now, as
-  [Conventional Commits](Conventional-Commits.md#-the-body) sets out, then a `Co-Authored-By:` line
-  for each AI that shaped it and your `Signed-off-by:` line last, as for any commit.
+  [Conventional Commits](Conventional-Commits.md#-the-body) sets out, then your `Signed-off-by:`
+  line and a `Co-Authored-By:` line for each AI that shaped it, in either order, as for any commit.
   [The Merge Commit's Message](Branching-Strategy-&-Workflow.md#the-merge-commits-message) shows
   one. The rulesets keep its head branch.
 - **Merge in the order the pull requests were opened**, oldest first, into each branch, so its
