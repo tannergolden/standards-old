@@ -202,17 +202,17 @@ git add <file>
 git commit -s
 ```
 
-To credit a co-author, add their trailer above your sign-off, which stays the last line:
+To credit a co-author, add their trailer with your sign-off:
 
 ```bash
-git -c trailer.where=start commit -s --trailer "Co-Authored-By: <co-author>"
+git commit -s --trailer "Co-Authored-By: <co-author>"
 ```
 
-`<co-author>` is their name, then their address in angle brackets. Without `trailer.where=start`,
-Git puts the trailer below your sign-off. Both lines are in place when your editor opens: write any
-other footer, such as `Closes:`, directly above them, in the order
-[Conventional Commits](../distribution/Conventional-Commits.md#-footers--trailers) sets. With `-m`,
-the trailer lands above such a footer instead. How an AI is credited is set in
+`<co-author>` is their name, then their address in angle brackets. Git puts the trailer below your
+sign-off, and the two may come in either order. Both lines are in place when your editor opens:
+write any other footer, such as `Closes:`, directly above them, in the order
+[Conventional Commits](../distribution/Conventional-Commits.md#-footers--trailers) sets. A footer
+given with `-m` lands above them too. How an AI is credited is set in
 [Artificial Intelligence](../introduction/Artificial-Intelligence.md).
 
 ### Push The Branch
