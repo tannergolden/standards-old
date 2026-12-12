@@ -85,9 +85,9 @@ trailers and their order; this section sets how they work for AI.
 - **An AI never signs off.** A sign-off certifies the Developer Certificate of Origin, which only a
   person can do.
 - **Credit each AI that shaped a commit** with one
-  `Co-Authored-By: <model> <vendor no-reply address>` line above the sign-off. An AI shaped a commit
-  when it wrote a meaningful part of it: code, tests, documents or the message, but not a completed
-  name, a spelling fix or reformatting.
+  `Co-Authored-By: <model> <vendor no-reply address>` line beside the sign-off, above or below it.
+  An AI shaped a commit when it wrote a meaningful part of it: code, tests, documents or the
+  message, but not a completed name, a spelling fix or reformatting.
   [Git Commands](../references/Git-Commands.md#commit-with-a-sign-off) shows how to add the line.
 - **The credit stays with the commits.** The pull request keeps the branch's commits, each with
   its `Co-Authored-By:` line, and the squash commit's number, such as `(#123)`, links to it. The
