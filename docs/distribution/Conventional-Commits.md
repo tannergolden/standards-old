@@ -63,7 +63,7 @@ A message has three parts, with one blank line between each:
 
 <body: why the change, wrapped at 72 characters>
 
-<footers and trailers, one to a line, with Signed-off-by: last>
+<footers, then trailers, one to a line, ending with Signed-off-by: and any Co-Authored-By:>
 ```
 
 Every title carries one emoji. A whole commit reads like this:
@@ -210,11 +210,13 @@ the one key with a space. Git finds trailers only in that last block, so nothing
 | `Refs:`            | The change relates to an issue or undoes commits | `Refs: #142`                                          |
 | `Closes:`          | The change finishes an issue                     | `Closes: #142`                                        |
 | `Co-Authored-By:`  | Someone else helped make this commit             | `Co-Authored-By: <name and address>`                  |
-| `Signed-off-by:`   | Always, as the last line you write               | `Signed-off-by: <your name and no-reply address>`     |
+| `Signed-off-by:`   | Always, at the end beside any co-author          | `Signed-off-by: <your name and no-reply address>`     |
 
-The lines keep the order of the table, and any other trailer goes above the sign-off. Where GitHub
-adds a trailer below it as it merges a pull request, such as `Co-authored-by:`, leave it. GitHub
-closes an issue named in `Closes:` once the commit reaches the default branch.
+The lines keep the order of the table, except that the sign-off and the `Co-Authored-By:` lines may
+come in either order: Git reads each line of the block as a trailer wherever it sits, and the order
+carries no meaning. Any other trailer goes above them. Where GitHub adds a trailer as it merges a
+pull request, such as `Co-authored-by:` below the sign-off, leave it. GitHub closes an issue named
+in `Closes:` once the commit reaches the default branch.
 
 ### Co-Authors
 
@@ -239,10 +241,10 @@ form before it merges.
 
 ## 🪪 Sign-Off
 
-The last line of every commit you write is the `Signed-off-by:` of the person who answers for it.
-With it, they certify the Developer Certificate of Origin: that they created the change, or received
-it unchanged from someone who certified it, and have the right to submit it. They also agree that a
-record of it, sign-off included, is kept indefinitely.
+Every commit you write ends with the `Signed-off-by:` of the person who answers for it, beside any
+`Co-Authored-By:` lines, in either order. With it, they certify the Developer Certificate of Origin:
+that they created the change, or received it unchanged from someone who certified it, and have the
+right to submit it. They also agree that a record of it, sign-off included, is kept indefinitely.
 
 The certificate speaks of the open source license a project names. A repository without a license
 names none, so there the sign-off certifies the rest: who made the change, and their right to
