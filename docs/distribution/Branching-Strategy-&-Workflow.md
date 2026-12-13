@@ -321,6 +321,39 @@ Signed-off-by: <your name and no-reply address>
 The back-merge after a hotfix takes the same shape, naming the hotfix it brings back into
 `Development`.
 
+### When A Promotion Is Squashed
+
+`Preview` takes only merge commits, but `Development` and `Release` take squashes too, so a
+promotion into either can be squash-merged by mistake. Before you merge one, check that the button
+reads **Create a merge commit**.
+
+A squashed promotion lands as one commit with one parent. Its files are right, but the commits it
+carried never reach the tier: release notes and the version find none of their pull requests, and
+the next promotion carries them again. Repair it at once, before anything else merges into that
+tier:
+
+1. **Hold every merge into the tier** until the repair is done.
+2. **Open no second pull request for the same promotion.** It would duplicate the first, which stays
+   the record of the promotion.
+3. **Rebuild the merge commit the promotion should have made**: from the tier's commit before the
+   squash, merge the head commit the pull request merged, with the message
+   [The Merge Commit's Message](#the-merge-commits-message) sets out. Its body also says that it
+   replaces the squash.
+4. **Check that its files match the squash commit's**, then have the repository's owner push it over
+   the squash through the ruleset's bypass, with `--force-with-lease` on the squash commit, so the
+   push fails if the tier has moved. [Git Commands](../references/Git-Commands.md) lists each
+   command.
+5. **Check the result**: the tier's checks pass on the new merge commit, and the promotion's head
+   branch is no commit ahead of the tier.
+
+GitHub keeps the squash commit as the pull request's merge commit, so the new merge commit links
+back to the pull request through the `(#<number>)` in its title.
+
+> [!WARNING]
+> Once anything else has merged into the tier, these steps no longer apply: rewriting the history
+> would give those commits new IDs too, and their pull requests would lose their merge commits.
+> Leave the squash, and stop to decide the repair with the repository's owner.
+
 ---
 
 ## 🧯 Hotfixes
