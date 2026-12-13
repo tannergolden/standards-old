@@ -329,6 +329,35 @@ button on the merged pull request does the same and opens its pull request.
 > `git restore <file>` and `git reset --hard` overwrite uncommitted changes, which the reflog cannot
 > bring back. To move a branch, use `git reset --keep`, which stops instead.
 
+### Repairing A Squashed Promotion
+
+A promotion squash-merged by mistake is rebuilt as the merge commit it should have made, before
+anything else merges into the tier, as
+[Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md#when-a-promotion-is-squashed)
+sets out. The squash commit is the tier's last commit, and the head commit is the last one the pull
+request lists:
+
+```bash
+git fetch origin
+# Start from the tier's commit before the squash: the squash commit's one parent
+git switch --detach <squash-commit>~1
+# Merge the head with your sign-off, and write the merge commit's message in the editor
+git merge --no-ff --signoff <head-commit>
+# Check the files match the squash commit's: no output means they do
+git diff <squash-commit> HEAD
+# Replace the squash, only if the tier still ends with it
+git push --force-with-lease=refs/heads/<tier>:<squash-commit> origin HEAD:refs/heads/<tier>
+```
+
+The tier's ruleset blocks that push, so the repository's owner makes it, through the bypass. Then
+check that the tier's checks pass on the new merge commit, and that the tier holds the head commit:
+
+```bash
+git fetch origin
+# Prints 0 once the head branch is no commit ahead of the tier
+git rev-list --count origin/<tier>..<head-commit>
+```
+
 ---
 
 ## 🚀 Tagging A Release
