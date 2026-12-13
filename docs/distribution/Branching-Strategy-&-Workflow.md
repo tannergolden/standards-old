@@ -274,19 +274,27 @@ Four rules keep the tiers matched:
 ### When To Promote
 
 A promotion into `Preview` carries a batch of finished work, so each candidate is worth validating
-and each release worth reading about:
+and each release worth reading about. Every promotion needs significant changes or improvements to
+justify it:
 
-- **Promote once `Development` holds a change that ships**: at least one pull request merged since
-  the last promotion with `semver: patch` or higher, as
+- **Promote only for significant changes**: a new feature, or fixes and improvements that users of
+  the release would notice, merged since the last promotion by pull requests labeled
+  `semver: patch` or higher, as
   [Repository Labels](../references/Repository-Labels.md#semantic-versioning) sets out. Changes
-  labeled `semver: none`, such as docs, tests and CI, never call for a promotion on their own; they
-  go up with the next one.
+  labeled `semver: none`, such as docs, tests and CI, never justify a promotion on their own, and
+  nor does one small fix; they go up with the next one.
+- **Never promote one after another.** A tier is promoted only once significant changes have merged
+  into it since the last promotion into it. So the promotion from `Experimental` is never followed
+  straight away by one from `Development` into `Preview`: `Development` first takes changes of its
+  own, by topic branch. `Preview` is the one tier promoted without changes of its own, once its
+  candidate passes validation.
 - **Batch the rest.** Promote at a natural break, such as a finished feature or a milestone, rather
   than after each merge.
 - **Keep one promotion open per tier.** Open the next into a tier only once the last one into it has
-  merged or closed, so promotions do not open one after another.
-- **Two fixes promote alone, at once**: a security fix, and a fix for a defect found on `Preview` or
-  `Release`. A defect in `Release` too urgent even for that takes a [hotfix](#-hotfixes).
+  merged or closed.
+- **Two fixes are the exception, and promote alone, at once**: a security fix, and a fix for a
+  defect found on `Preview` or `Release`. A defect in `Release` too urgent even for that takes a
+  [hotfix](#-hotfixes).
 
 ### The Merge Commit's Message
 
