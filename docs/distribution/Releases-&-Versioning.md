@@ -121,11 +121,11 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
 - **The version is set before the build.** A candidate is built once, before its tag exists, so a
   pull request sets the version where the build reads it, such as `package.json`, before the
   promotion into `Preview`. A check fails the release when the tag and that version differ.
-- **Protected.** Release immutability locks the tag of a published release
-  ([What A Release Ships](#-what-a-release-ships)), and a tag ruleset on `v*.*.*` blocks updating
-  and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)). Only a
-  repository admin may bypass it, to delete a tag the release check refused, which never had a
-  release ([Branch Protection](../operations/Branch-Protection.md#the-release-tags-ruleset)).
+- **Protected.** A tag ruleset on `v*.*.*` blocks updating and deleting every version tag
+  ([Branch Protection](../operations/Branch-Protection.md)). Only a repository admin may bypass it:
+  to delete a tag the release check refused, which never had a release, or a release published by
+  mistake with its tag, and tag that version again
+  ([Branch Protection](../operations/Branch-Protection.md#the-release-tags-ruleset)).
 
 Tag from an up-to-date `Release`, then push that one tag. Never push with `--tags`, which pushes
 every tag in your clone:
@@ -284,17 +284,18 @@ A published release carries:
 - **The license**, where the repository has one. GitHub's source archives hold it, and every
   archive you build includes it.
 
-Turn on release immutability in every repository that publishes releases
-([Repository Settings](../operations/Repository-Settings.md)). Once a release is published, its tag
-and assets cannot change, and its tag name cannot be used again. GitHub also records a signed
-release attestation of the tag, the commit and every asset. The title and notes stay editable.
+Keep release immutability off in every repository
+([Repository Settings](../operations/Repository-Settings.md)). It would lock each published
+release's tag and assets, but GitHub never lets an immutable release's tag name be used again, even
+once the release and its tag are deleted, so a release published by mistake would keep its version
+for good. The tag ruleset keeps every version tag in place instead, and the artifact attestations
+above prove where each asset came from.
 
 > [!IMPORTANT]
-> Immutability starts at publishing, so build every release as a draft, attach every asset, and only
-> then publish it.
+> Build every release as a draft, attach every asset, and only then publish it, so nobody downloads
+> a release that is still missing a file.
 
-The README says how to verify a release. `gh release verify v<version>` checks the release, and
-`gh release verify-asset v<version> <file>` checks a downloaded file against it.
+The README says how to verify a release's assets with `gh attestation verify`.
 
 A package goes to its registry from CI, as part of the same release. Publish by trusted publishing
 wherever the registry offers it, as [Security & Secrets](../operations/Security-&-Secrets.md) sets
@@ -386,8 +387,8 @@ leads it, who is told and how it is reviewed.
   updates the versions it depends on.
 - [Branch Protection](../operations/Branch-Protection.md): the rulesets that guard `Release` and the
   version tags.
-- [Repository Settings](../operations/Repository-Settings.md): where release immutability is turned
-  on.
+- [Repository Settings](../operations/Repository-Settings.md): where release immutability is kept
+  off.
 
 ---
 
