@@ -217,7 +217,7 @@ lists each check once, and none as skipped:
 | 🔀 Pull Request        | `pull-request.yml`        | A pull request opened, reopened, pushed to, edited or relabeled                                                | Gate a merge, such as the secret scan and sign-off, and hold it to the rules |
 | 🏁 Pull Request Closed | `pull-request-closed.yml` | A pull request closed                                                                                          | Delete the branch of one closed unmerged                                     |
 | 📤 Push                | `push.yml`                | A push to a long-lived branch                                                                                  | Check what merged, and track a failing branch in an issue                    |
-| ⏰ Schedule            | `schedule.yml`            | A daily schedule                                                                                               | Sweep for stale items, wrong labels, and new findings on an unchanged tree   |
+| ⏰ Schedule            | `schedule.yml`            | A daily schedule, or a person running it again by hand after a missed run                                      | Sweep for stale items, wrong labels, and new findings on an unchanged tree   |
 | 🔔 Tracking            | `tracking.yml`            | An issue closed, a pull request opened, reopened, marked ready, made a draft or closed, or a release published | Keep the status label of each issue true as its work moves                   |
 | 🏷️ Release Tag         | `release-tag.yml`         | A pushed version tag                                                                                           | Check the tag and draft its release                                          |
 
@@ -264,8 +264,12 @@ reusable workflow, and each caller calls the groups for its events.
 - **`permissions: {}` at the top**, and on each calling job exactly the permissions its called
   workflow lists, each with a comment saying why.
 - **No secrets.** A caller passes none, and never `secrets: inherit`.
-- **No manual trigger.** A caller runs on events and schedules alone, never `workflow_dispatch`, as
+- **No manual trigger, except on `⏰ Schedule`.** A caller runs on events and schedules alone, never
+  `workflow_dispatch`, as
   [Every Run Has A Cause](Continuous-Integration-&-Delivery.md#every-run-has-a-cause) sets out.
+  `⏰ Schedule` also takes `workflow_dispatch`, so a person can run the daily sweeps again after a
+  run that failed or that GitHub dropped. Each sweep does the same on a manual run as on a scheduled
+  one.
 - **Job IDs and names that match the check names.** A called job reports as
   `<calling job> / <called job>`, so the calling job's name is the first half of the check that
   [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires.
