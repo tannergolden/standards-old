@@ -408,10 +408,15 @@ Every workflow runs on an event or a schedule, and none takes a manual trigger
 anyone remembers, and a deploy happens because a release was promoted or published, not because
 someone pressed a button.
 
-The one exception is the account's
-[Repository Settings Workflow](https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md),
-in its `.github` repository. It changes the settings of every repository at once, so a person
-starts it, after reading what it would change.
+There are two exceptions:
+
+- **The account's
+  [Repository Settings Workflow](https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md)**,
+  in its `.github` repository. It changes the settings of every repository at once, so a person
+  starts it, after reading what it would change.
+- **The `⏰ Schedule` caller**, which a person can run again by hand after a scheduled run failed or
+  GitHub dropped it, rather than wait a day for the next one. A manual run does what a scheduled
+  run does, so its cause is still the schedule it makes up for.
 
 ### Tokens & Permissions
 
