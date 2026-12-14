@@ -62,6 +62,7 @@ the logic lives once in `.github`, and each repository holds the small files tha
 | `.github`'s own callers      | `.github`'s `.github/workflows/`      | `.github-<caller>.yml`, such as `.github-pull-request.yml`            | An emoji of its own, then plain, such as `🔀 Pull Request` |
 | A repository's callers       | The repository's `.github/workflows/` | `<caller>.yml`, such as `pull-request.yml` and `push.yml`             | The same as `.github`'s, such as `🔀 Pull Request`         |
 | Repository-specific workflow | The repository's `.github/workflows/` | For what it does, such as `integration.yml` or `deploy.yml`           | Plain, such as `Integration`                               |
+| Manual workflow              | `.github`'s `.github/workflows/`      | `.github-<workflow>.yml`, such as `.github-settings.yml`              | An emoji of its own, then plain, such as `⚙️ Settings`     |
 
 GitHub reads reusable workflows only from `.github/workflows/` itself, never a folder inside it, so
 names keep the two kinds apart. `.github`'s own callers start with `.github-`, its name, so no one
@@ -72,14 +73,13 @@ takes one for a workflow to call.
 GitHub's Actions list shows every workflow file in `.github/workflows/`, by its `name:`, the
 reusable ones included. So the names say which workflows start runs:
 
-- **Only a caller's name starts with an emoji**, one of its own, then a plain name in title case,
-  such as `🔀 Pull Request` or `⏰ Schedule`. The emoji marks the workflows a reader opens to see
-  what ran on an event.
+- **A caller's or a manual workflow's name starts with an emoji**, one of its own, then a plain
+  name in title case, such as `🔀 Pull Request`, `⏰ Schedule` or `⚙️ Settings`. The emoji marks the
+  workflows a reader opens: a caller to see what ran on an event, and a manual workflow to start it
+  by hand from the list.
 - **Every other workflow has a plain name**: a universal workflow, which only runs when a caller
-  calls it, and a repository-specific workflow. Its name says what it does, such as
-  `Baseline Checks` or `Integration`.
-- **`.github`'s settings workflow is the one exception**, as `⚙️ Settings`, since it is the one
-  workflow a person starts by hand, by picking it from the list.
+  calls it, and a repository-specific workflow that runs on its own events. Its name says what it
+  does, such as `Baseline Checks` or `Integration`.
 - **A caller keeps the same name and emoji in every repository**, so the list reads the same
   everywhere.
 
