@@ -326,8 +326,9 @@ Here `<release-commit>` is the full commit ID of the release, and `<version>` it
 [Releases & Versioning](Releases-&-Versioning.md) sets out, so a repository moves to a change only
 when its pin does.
 
-- **Every release is `v<major>.<minor>.<patch>`**, and published releases are immutable: the tag
-  never moves, so the version in each caller's comment stays true.
+- **Every release is `v<major>.<minor>.<patch>`**, and its tag never moves: the Release tags
+  ruleset blocks it, as [Branch Protection](../operations/Branch-Protection.md) sets, so the
+  version in each caller's comment stays true.
 - **No moving tag, such as `v1`.** A tag that moves changes what every caller of it runs, with
   nothing in the caller to review, and can take away a workflow a caller still names.
 - **A breaking change is marked** as [Conventional Commits](Conventional-Commits.md) sets out, and
