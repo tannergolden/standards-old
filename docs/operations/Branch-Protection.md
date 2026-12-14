@@ -162,14 +162,18 @@ created again could name another commit. Creating one stays open to anyone with 
 each release adds one.
 
 The bypass exempts an admin from all three rules, moving a tag included, so the owner uses it for
-one thing: to delete a tag the release check refused, which never had a release and so was never
-pinned, and tag that version again on the right commit. Leaving it in place works too, since the
-next tag moves past its number. A published release's tag can't be deleted even through the bypass:
-release immutability holds it.
+two things only, and never to move a tag:
+
+- **A tag the release check refused**, which never had a release and so was never pinned: delete it
+  and tag that version again on the right commit. Leaving it in place works too, since the next tag
+  moves past its number.
+- **A release published by mistake:** delete the release, then its tag, and tag that version again.
+  Do it only before anyone pins that version: a caller already pinned keeps the old commit, and its
+  version comment would no longer match the tag.
 
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets the tag names. Release
-immutability, which [Repository Settings](Repository-Settings.md) turns on, also locks a published
-release's tag and assets, and keeps the tag name from ever being reused.
+immutability stays off, as [Repository Settings](Repository-Settings.md) sets: GitHub never lets an
+immutable release's tag name be used again, even once the release and its tag are deleted.
 
 ---
 
@@ -377,8 +381,8 @@ page (`/rules`) lists every active ruleset.
 - [Conventional Commits](../distribution/Conventional-Commits.md): signing and sign-off.
 - [Security & Secrets](Security-&-Secrets.md): secret scanning, and what to do when a credential
   leaks.
-- [Releases & Versioning](../distribution/Releases-&-Versioning.md): release tags and immutable
-  releases.
+- [Releases & Versioning](../distribution/Releases-&-Versioning.md): release tags, and why release
+  immutability stays off.
 
 [settings-workflow]: https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md
 
