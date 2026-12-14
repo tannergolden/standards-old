@@ -208,7 +208,7 @@ them, and fails only on a real finding:
 
 ## 📞 Calling The Universal Workflows
 
-Each repository calls `.github` through six callers, one for each kind of event, never one per
+Each repository calls `.github` through seven callers, one for each kind of event, never one per
 universal workflow. Every job in a caller runs on every event that starts it, so a pull request
 lists each check once, and none as skipped:
 
@@ -219,9 +219,10 @@ lists each check once, and none as skipped:
 | 📤 Push                | `push.yml`                | A push to a long-lived branch                                                                                  | Check what merged, and track a failing branch in an issue                    |
 | ⏰ Schedule            | `schedule.yml`            | A daily schedule, or a person running it again by hand after a missed run                                      | Sweep for stale items, wrong labels, and new findings on an unchanged tree   |
 | 🔔 Tracking            | `tracking.yml`            | An issue closed, a pull request opened, reopened, marked ready, made a draft or closed, or a release published | Keep the status label of each issue true as its work moves                   |
+| 💬 Issue Labeled       | `issue-labeled.yml`       | An issue labeled                                                                                               | Point a question asked as an issue to Discussions, and close the issue       |
 | 🏷️ Release Tag         | `release-tag.yml`         | A pushed version tag                                                                                           | Check the tag and draft its release                                          |
 
-`.github`'s own callers are the same six, named `.github-<caller>.yml`. Its `docs/` list each
+`.github`'s own callers are the same seven, named `.github-<caller>.yml`. Its `docs/` list each
 workflow in its callers, with its inputs and the permissions its calling job grants. A caller that
 runs on more than one event, as Tracking does, keys its concurrency group on the event and the
 item, so one event's run never cancels another's.
