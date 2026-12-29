@@ -261,18 +261,22 @@ The Actions list shows each reusable workflow as well as each caller, so one fil
 crowd it. So `.github` groups its jobs: the jobs that run on exactly the same events share one
 reusable workflow, and each caller calls the groups for its events.
 
-| Group               | Holds                                               | Runs on                                |
-| :------------------ | :-------------------------------------------------- | :------------------------------------- |
-| Baseline Checks     | Secret scan, Workflow lint, Repository hygiene      | Pull requests, pushes and the schedule |
-| Content Checks      | Prose lint, License check, Merge conflict           | Pull requests and pushes               |
-| Pull Request Checks | Sign-off, Conventional commits, Branch flow         | Pull requests                          |
-| Pull Request Triage | Size label, Type and semver labels, Release preview | Pull requests and the schedule         |
-| Daily Upkeep        | Author answered then Stale, Bot pull requests       | The schedule                           |
+| Group               | Holds                                                                                 | Runs on                                |
+| :------------------ | :------------------------------------------------------------------------------------ | :------------------------------------- |
+| Baseline Checks     | Secret scan, Workflow lint, Repository hygiene                                        | Pull requests, pushes and the schedule |
+| Content Checks      | Prose lint, License check, Merge conflict                                             | Pull requests and pushes               |
+| Pull Request Checks | Sign-off, Conventional commits, Branch flow                                           | Pull requests                          |
+| Pull Request Triage | Size label, Type and semver labels, Release preview                                   | Pull requests and the schedule         |
+| Daily Upkeep        | Author answered then Stale, Bot pull requests                                         | The schedule                           |
+| Weekly Upkeep       | Documentation index, Related links, License section, Status notices, Repository links | The schedule, on Mondays               |
 
 - **A group holds only jobs that run on all of its events.** A job that would skip on one of them
   lists as a skipped check on every such run, so it goes to the group for its own events instead.
   A job with nothing to do on one event, such as Merge conflict on a fork's pull request, runs
   and passes with a note saying why, rather than skip.
+- **A job that only the schedule runs goes by how often it works**: every day in Daily Upkeep, once a
+  week in Weekly Upkeep. Weekly Upkeep runs on the daily schedule too, and passes at once on the
+  other days.
 - **A job whose events match no group starts one of its own**, called from the caller of each of
   its events, never from a caller of its own. A job alone in its group, such as Issue Status or
   Release, keeps its own file.
