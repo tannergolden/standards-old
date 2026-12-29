@@ -229,12 +229,12 @@ can write it, and a script can read it back, so it takes one fixed shape, in thi
    - **The result** comes first, one of six words: `Pass`, `Fail`, `Fixed` (it fails without the
      change and passes with it, and you saw both), `Pending` (not finished, so the checks list
      shows the result), `Skipped` or `Not run`. A bug fix's test reads `Fixed`.
-   - **Then where it ran**: `on` and each commit it ran on, by its ID in backticks, joined by a
-     comma and a space, the commit that will merge among them, or `on Head` for a check that runs
-     on the pull request itself. `Pass`, `Fail` and `Fixed` say where they ran, and `Pending` may.
-     `Skipped` and `Not run` name no commit, and give the reason after the check. Run checks on
-     the commit that will merge: after the last push, run them again, or let the line name the
-     earlier commit.
+   - **Then where it ran**: `on` and each commit it ran on, by the first 7 characters of its ID in
+     backticks, joined by a comma and a space, the commit that will merge among them, or `on Head`
+     for a check that runs on the pull request itself. `Pass`, `Fail` and `Fixed` say where they
+     ran, and `Pending` may. `Skipped` and `Not run` name no commit, and give the reason after the
+     check. Run checks on the commit that will merge: after the last push, run them again, or let
+     the line name the earlier commit.
    - **The check comes last**, after a colon and a space, with any short detail. Put longer detail
      on the lines under it, indented two spaces, such as a `<details>` block; they belong to the
      line above.

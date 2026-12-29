@@ -127,6 +127,10 @@ none of these appears in a document, a commit message or a pull request:
   `12/6/2026`, which reads two ways.
 - **Times of day**: the 12-hour form with am or pm, `3:30 pm`, with a time zone where readers span
   more than one.
+- **Commit IDs**: the first 7 characters, `1a2b3c4`, wherever a person reads one: a document, a
+  commit, an issue, a pull request, a comment, a run's summary or its log. Where it can be a link, it
+  leads to the whole commit. The whole ID stays where a tool reads it, such as an address, an
+  action's pin or a command that takes no less.
 - **No em dash** (U+2014), anywhere: use a comma, a colon, parentheses or a spaced hyphen ( - ).
 
 ---
