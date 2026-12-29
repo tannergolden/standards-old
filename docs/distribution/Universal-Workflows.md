@@ -190,6 +190,28 @@ them, and fails only on a real finding:
 - **A check the repository cannot run.** A caller leaves out the job, as a private repository leaves
   out dependency review, which GitHub offers a personal account only in public repositories.
 
+### Opening An Issue
+
+A workflow opens an issue only for something a person must act on, and keeps one open for each such
+thing: a later run updates or reopens it, and closes it once the work is done. This holds for every
+workflow that opens an issue, universal or a repository's own:
+
+- **It uses the most appropriate issue form** of those the repository offers, with an answer under
+  the heading of each required question. It leaves out the boxes to tick, since each one is a promise
+  a person makes.
+- **Its title is detailed.** It names what is wrong and where, after the form's emoji, such as
+  ``🐛 Push is failing on `Development` ``. The wording stays the same from run to run, since the
+  workflow finds its own issue by it.
+- **Its content is detailed.** It says all the run knows: each file or job with a link to it, what
+  went wrong and what it costs, numbered steps to put it right, and the lines or the end of the log
+  to judge by.
+- **It sets the assignee, the labels and the type**, and asks for the `Closes: #<number>` line that
+  links the pull request, as
+  [Who Fills In An Issue](../references/Repository-Labels.md#who-fills-in-an-issue) sets out.
+- **It keeps what a person chose** there in each later run.
+
+All of these are required. An issue's fields are optional, for workflows and people alike.
+
 ### What A Repository May Change
 
 - **Inputs**, for what differs by design, such as the license a repository expects or the names of

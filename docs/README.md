@@ -126,7 +126,7 @@ What to look up while you work.
 | Document                                             | Covers                                                                                    |
 | :--------------------------------------------------- | :---------------------------------------------------------------------------------------- |
 | [Git Commands](references/Git-Commands.md)           | The Git commands behind the branching, commit and release standards, and when to use each |
-| [Repository Labels](references/Repository-Labels.md) | The labels every repository carries, and when to apply each                               |
+| [Repository Labels](references/Repository-Labels.md) | The labels, issue types and fields every repository shares, and when to use each          |
 | [Glossary](references/Glossary.md)                   | The terms and abbreviations these standards use, and what each means                      |
 
 ---
