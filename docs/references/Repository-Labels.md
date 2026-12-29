@@ -357,52 +357,28 @@ for the same reason. So do the labels Dependabot adds for each ecosystem, such a
 
 ## 🧬 Issue Types & Fields
 
-A type says what kind of issue it is, and a field holds one fact about it, such as its priority.
-GitHub keeps both on the account, under **Settings > Planning**, so every repository shares them,
-and no settings run or pull request can change them.
+A type says what kind of issue it is, and a field holds one fact about it, such as when it is
+due. GitHub keeps both on the account, under **Settings > Planning**, so every repository
+shares them, and no settings run or pull request can change them.
 
 **An issue's type is required, and its fields are optional**, for workflows and people alike.
 
-| Type            | Description                                              | Color  | Fields It Shows, In Order                 |
-| :-------------- | :------------------------------------------------------- | :----- | :---------------------------------------- |
-| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort       |
-| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date |
-| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date |
-| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort                  |
-| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort                          |
-| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency               |
-| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort       |
+| Type            | Description                                              | Color  | Fields It Shows, In Order |
+| :-------------- | :------------------------------------------------------- | :----- | :------------------------ |
+| `Bug`           | An unexpected problem or behavior                        | Red    | None                      |
+| `Feature`       | A request, idea, or new functionality                    | Blue   | Start date, Target date   |
+| `Task`          | A specific piece of work                                 | Yellow | Start date, Target date   |
+| `Accessibility` | A barrier for people who use assistive technology        | Green  | None                      |
+| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | None                      |
+| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | None                      |
+| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | None                      |
 
-An issue without a type shows Priority alone.
+An issue without a type shows no field.
 
-| Field         | Kind          | Description                                                 | Who Sees It   |
-| :------------ | :------------ | :---------------------------------------------------------- | :------------ |
-| `Priority`    | Single-select | How soon this needs attention                               | Everyone      |
-| `Effort`      | Single-select | How much work this is likely to take                        | Everyone      |
-| `Impact`      | Single-select | How much this gets in the way of the person who reported it | Everyone      |
-| `Frequency`   | Single-select | How often this happens                                      | Everyone      |
-| `Start date`  | Date          | When work on this is planned to start                       | Collaborators |
-| `Target date` | Date          | When this is planned to be done                             | Collaborators |
-
-Each single-select field offers these options, in this order:
-
-| Field       | Option             | Description                                                    | Color  |
-| :---------- | :----------------- | :------------------------------------------------------------- | :----- |
-| `Priority`  | `Critical`         | Production is down, or data or security is at risk: fix it now | Red    |
-| `Priority`  | `High`             | Blocks a release or a main function: fix it next               | Orange |
-| `Priority`  | `Medium`           | Planned work that blocks nothing                               | Yellow |
-| `Priority`  | `Low`              | Nice to have, when time allows                                 | Green  |
-| `Effort`    | `High`             | Several pull requests, or a design first                       | Red    |
-| `Effort`    | `Medium`           | One full pull request                                          | Yellow |
-| `Effort`    | `Low`              | One small pull request                                         | Green  |
-| `Impact`    | `Blocked`          | The task cannot be done, and nothing gets around it            | Red    |
-| `Impact`    | `Has a workaround` | The usual way fails, but another way works                     | Orange |
-| `Impact`    | `Slowed down`      | The task can be done, but takes longer or more effort          | Yellow |
-| `Impact`    | `Minor`            | Barely gets in the way, such as a cosmetic flaw                | Gray   |
-| `Frequency` | `Every time`       | It happens on every try                                        | Red    |
-| `Frequency` | `Often`            | It happens on most tries                                       | Orange |
-| `Frequency` | `Sometimes`        | It happens now and then                                        | Yellow |
-| `Frequency` | `Once`             | It has been seen one time so far                               | Gray   |
+| Field         | Kind | Description                           | Who Sees It   |
+| :------------ | :--- | :------------------------------------ | :------------ |
+| `Start date`  | Date | When work on this is planned to start | Collaborators |
+| `Target date` | Date | When this is planned to be done       | Collaborators |
 
 ### Who Fills In An Issue
 
@@ -415,19 +391,18 @@ as a fact later, so an empty part is better than a wrong one.
 | **Assignees**                  | Yes      | The repository's owner, unless an organization owns it, since the issue waits on one person                     | Whoever starts the work, once they start                   |
 | **Labels**                     | Yes      | The form's `type:` label, a `priority:` label and `status: ready`                                               | As [Triaging An Issue](#triaging-an-issue) sets out        |
 | **Type**                       | Yes      | The type of the form it follows                                                                                 | Corrects the form's type if the author chose the wrong one |
-| **Priority**                   | No       | The option that matches the `priority:` label                                                                   | The option that matches the `priority:` label              |
-| **Effort**                     | No       | Where the size of the fix is known, such as a change it wrote itself                                            | Once the cause or the scope is clear                       |
-| **Impact and Frequency**       | No       | What its runs show, and it corrects a Frequency that a later run disproves                                      | What the report says                                       |
 | **Start date and Target date** | No       | Left to a person                                                                                                | When the work is planned                                   |
 | **Projects and Milestone**     | No       | Left to a person                                                                                                | When the work belongs to one                               |
 | **Relationships**              | No       | Only an issue it knows is a parent, a part or a blocker                                                         | The same                                                   |
 | **Development**                | Yes      | The pull request that fixes it, by its line `Closes: #<number>`, and the branch when it wrote the change itself | The pull request that fixes it, by the same line           |
 
 - **The labels stay.** Types and fields mark issues alone, while pull requests, a release's notes
-  and Daily Upkeep read the `type:` and `priority:` labels. Where both are set, give them the same
-  answer.
-- **A person's choice wins.** A workflow fills in what is empty, and changes a value only when its
-  own run shows the value is wrong.
+  and Daily Upkeep read the `type:` and `priority:` labels. Give a type and its `type:` label the
+  same answer.
+- **No field repeats a label or the form.** An issue's `priority:` label says how soon it needs
+  attention, the `size:` label of its pull request how much work it took, and the answers in the
+  form how often it happens and how much it gets in the way.
+- **A person's choice wins.** A workflow fills in what is empty, and changes nothing a person set.
 - **An issue form sets its own type**, beside its labels.
 - **Change a type or a field here first**, then under Settings > Planning, then wherever the
   account's `.github` repository names it. Its forms and workflows find each one by its exact name,
