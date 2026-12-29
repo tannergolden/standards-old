@@ -1,8 +1,8 @@
 <!--
 title: '🔖 REPOSITORY LABELS'
-description: 'The labels every repository on this account carries, with the name, color and description of each and when to apply it, who applies which, and how triage uses them. Read it when you triage an issue, label a pull request, or add or change a label.'
+description: 'The labels every repository on this account carries, with the name, color and description of each and when to apply it, who applies which, how triage uses them, and the account''s issue types and fields. Read it when you triage an issue, label a pull request, or add or change a label, a type or a field.'
 type: reference
-keywords: [issue labels, pull request labels, triage, label colors, good first issue, help wanted, semver, priority]
+keywords: [issue labels, issue types, issue fields, pull request labels, triage, label colors, good first issue, help wanted, semver, priority]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -13,7 +13,7 @@ keywords: [issue labels, pull request labels, triage, label colors, good first i
 
 <a name="top"></a>
 
-**The labels every repository on this account carries, and when to apply each one.**
+**The labels, issue types and fields every repository shares, and when to use each.**
 
 _One name, one meaning, in every repository._
 
@@ -30,8 +30,8 @@ and how triage and pull requests use them.
 - **The prefix names the family.** `type:` is the kind of work and `status:` is where it stands;
   `priority:`, `risk:`, `size:`, `semver:` and `area:` give its urgency, risk, size, version change
   and area. Unprefixed labels are GitHub's defaults and a few more.
-- **The `type:` labels cover pull requests too.** GitHub's issue types, open to personal accounts,
-  mark issues only.
+- **The `type:` labels cover pull requests too.** GitHub's [issue types and
+  fields](#-issue-types--fields) mark issues only.
 - **The tables here are the record.** Where a repository's label differs from its row, the row is
   right: fix the label.
 
@@ -53,7 +53,8 @@ pull request. Anyone else's issue gets its first labels from the issue form it w
 | **The Issue Status workflow**                            | On an issue a pull request closes, the `status:` label for where that pull request stands, in place of any other, and `status: needs triage` on an issue reopened with no status | `status: needs review` while it waits for review, `status: in progress` while it is a draft or once it closes unmerged, and `status: awaiting release` once it merges. A published release that ships the change takes the label off, and so does the issue reopening. An issue reopened with no `status:` label left gets `status: needs triage`, unless an open pull request closes it. A close as not planned, as a duplicate or by hand takes every `status:` label off. Otherwise an issue a person marked `status: blocked` or `status: on hold` keeps its `status:` labels until a merged change closes it. A close a workflow makes with its own token, such as the Stale job's, starts no run, so the issue keeps its labels |
 | **The Author answered job (Daily Upkeep)**               | `status: needs triage`, in place of `status: needs info` and `status: stale`, on an issue whose author has answered. A pull request loses both and takes nothing                 | Daily                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **The Stale job (Daily Upkeep)**                         | `status: stale`, on an item waiting on its author, then closes it                                                                                                                | Daily, at the times [Repository Hygiene](../operations/Repository-Hygiene.md) sets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **The CI Failure workflow**                              | `ci: failure`, on the issue it opens for a workflow failing on a long-lived branch                                                                                               | At the first failed run. The first passing run closes the issue, unless only a re-run passes at a commit that failed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **The CI Failure workflow**                              | `ci: failure`, `type: bug`, `priority: high` and `status: ready`, on the issue it opens for a workflow failing on a long-lived branch                                            | At the first failed run. The first passing run closes the issue, unless only a re-run passes at a commit that failed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **The Documentation Upkeep workflow**                    | `type: documentation`, `priority: low` and `status: ready`, on the issue it opens for pages that are out of date or links that lead nowhere                                      | Once a week, on a Monday. It takes `status: ready` off as it closes the issue                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **The person triaging**                                  | Every other label an issue carries                                                                                                                                               | At triage, and each time the issue's status changes in a way no workflow sees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **A pull request's author**                              | `area:` and `risk:` where they help, and `type: deprecation`, `type: security` or `type: accessibility` where neither its title nor an issue it closes shows it                  | As it opens. The reviewer adds them before merging when the author cannot. A fix made in private takes `type: security` only once it merges, as [Security & Secrets](../operations/Security-&-Secrets.md#shipping-the-fix) sets out                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -84,14 +85,17 @@ labels on any open issue say what it is, how urgent it is and where it stands.
 3. **Ask the author for what is missing**, and swap `status: needs triage` for `status: needs info`.
    The Author answered job (Daily Upkeep) swaps it back once they answer. If they stay silent, the
    issue [goes stale](#when-an-item-goes-stale), and in time it closes.
-4. **Accept it**: correct its `type:` if the author chose the wrong form, set its `priority:`, and
-   add `area:` and `size:` where they help. Then swap `status: needs triage` for `status: ready`.
+4. **Accept it**: correct its `type:` label, and its type, if the author chose the wrong form, set its
+   `priority:`, and add `area:` and `size:` where they help. Its fields are optional, as
+   [Who Fills In An Issue](#who-fills-in-an-issue) sets out. Then swap `status: needs triage` for
+   `status: ready`.
 5. **Open it to others** with `help wanted` where someone else may take it, and with
    `good first issue` where a newcomer could.
 6. **Keep its `status:` true** as the work moves, until the issue closes.
 
-An open issue past triage carries a `type:`, a `priority:` and a `status:` label, so one without a
-`priority:` has not been triaged.
+An issue a workflow opens skips triage: it says what to do next, and takes its assignee, labels and
+type from the workflow. An open issue past triage carries a `type:`, a `priority:` and a `status:`
+label, so one without a `priority:` has not been triaged.
 
 This diagram shows how an issue's `status:` label moves from the day it opens until it closes.
 
@@ -348,6 +352,86 @@ for the same reason. So do the labels Dependabot adds for each ecosystem, such a
 | `regression`   | `#b60205` | 📉 Worked in an earlier release and does not now; a fix should add a test. | Something that worked in an earlier release is broken: its fix adds a test that would have caught it     |
 | `upstream`     | `#5319e7` | ⬆️ The cause is in a dependency; tracked here, fixed there.                | The cause is in a dependency: link the report there, and close this once a fixed version is in use       |
 | `pinned`       | `#1d76db` | 📌 Never marked stale or closed for inactivity.                            | An issue that waits a long time on purpose, such as one that tracks long work                            |
+
+---
+
+## 🧬 Issue Types & Fields
+
+A type says what kind of issue it is, and a field holds one fact about it, such as its priority.
+GitHub keeps both on the account, under **Settings > Planning**, so every repository shares them,
+and no settings run or pull request can change them.
+
+**An issue's type is required, and its fields are optional**, for workflows and people alike.
+
+| Type            | Description                                              | Color  | Fields It Shows, In Order                 |
+| :-------------- | :------------------------------------------------------- | :----- | :---------------------------------------- |
+| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort       |
+| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date |
+| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date |
+| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort                  |
+| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort                          |
+| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency               |
+| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort       |
+
+An issue without a type shows Priority alone.
+
+| Field         | Kind          | Description                                                 | Who Sees It   |
+| :------------ | :------------ | :---------------------------------------------------------- | :------------ |
+| `Priority`    | Single-select | How soon this needs attention                               | Everyone      |
+| `Effort`      | Single-select | How much work this is likely to take                        | Everyone      |
+| `Impact`      | Single-select | How much this gets in the way of the person who reported it | Everyone      |
+| `Frequency`   | Single-select | How often this happens                                      | Everyone      |
+| `Start date`  | Date          | When work on this is planned to start                       | Collaborators |
+| `Target date` | Date          | When this is planned to be done                             | Collaborators |
+
+Each single-select field offers these options, in this order:
+
+| Field       | Option             | Description                                                    | Color  |
+| :---------- | :----------------- | :------------------------------------------------------------- | :----- |
+| `Priority`  | `Critical`         | Production is down, or data or security is at risk: fix it now | Red    |
+| `Priority`  | `High`             | Blocks a release or a main function: fix it next               | Orange |
+| `Priority`  | `Medium`           | Planned work that blocks nothing                               | Yellow |
+| `Priority`  | `Low`              | Nice to have, when time allows                                 | Green  |
+| `Effort`    | `High`             | Several pull requests, or a design first                       | Red    |
+| `Effort`    | `Medium`           | One full pull request                                          | Yellow |
+| `Effort`    | `Low`              | One small pull request                                         | Green  |
+| `Impact`    | `Blocked`          | The task cannot be done, and nothing gets around it            | Red    |
+| `Impact`    | `Has a workaround` | The usual way fails, but another way works                     | Orange |
+| `Impact`    | `Slowed down`      | The task can be done, but takes longer or more effort          | Yellow |
+| `Impact`    | `Minor`            | Barely gets in the way, such as a cosmetic flaw                | Gray   |
+| `Frequency` | `Every time`       | It happens on every try                                        | Red    |
+| `Frequency` | `Often`            | It happens on most tries                                       | Orange |
+| `Frequency` | `Sometimes`        | It happens now and then                                        | Yellow |
+| `Frequency` | `Once`             | It has been seen one time so far                               | Gray   |
+
+### Who Fills In An Issue
+
+An issue's assignee, labels, type and the pull request that closes it are required, each from the
+moment the table gives. Everything else is optional, for workflows and people alike. A guess reads
+as a fact later, so an empty part is better than a wrong one.
+
+| Part                           | Required | A Workflow That Opens The Issue                                                                                 | A Person, At Triage                                        |
+| :----------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| **Assignees**                  | Yes      | The repository's owner, unless an organization owns it, since the issue waits on one person                     | Whoever starts the work, once they start                   |
+| **Labels**                     | Yes      | The form's `type:` label, a `priority:` label and `status: ready`                                               | As [Triaging An Issue](#triaging-an-issue) sets out        |
+| **Type**                       | Yes      | The type of the form it follows                                                                                 | Corrects the form's type if the author chose the wrong one |
+| **Priority**                   | No       | The option that matches the `priority:` label                                                                   | The option that matches the `priority:` label              |
+| **Effort**                     | No       | Where the size of the fix is known, such as a change it wrote itself                                            | Once the cause or the scope is clear                       |
+| **Impact and Frequency**       | No       | What its runs show, and it corrects a Frequency that a later run disproves                                      | What the report says                                       |
+| **Start date and Target date** | No       | Left to a person                                                                                                | When the work is planned                                   |
+| **Projects and Milestone**     | No       | Left to a person                                                                                                | When the work belongs to one                               |
+| **Relationships**              | No       | Only an issue it knows is a parent, a part or a blocker                                                         | The same                                                   |
+| **Development**                | Yes      | The pull request that fixes it, by its line `Closes: #<number>`, and the branch when it wrote the change itself | The pull request that fixes it, by the same line           |
+
+- **The labels stay.** Types and fields mark issues alone, while pull requests, a release's notes
+  and Daily Upkeep read the `type:` and `priority:` labels. Where both are set, give them the same
+  answer.
+- **A person's choice wins.** A workflow fills in what is empty, and changes a value only when its
+  own run shows the value is wrong.
+- **An issue form sets its own type**, beside its labels.
+- **Change a type or a field here first**, then under Settings > Planning, then wherever the
+  account's `.github` repository names it. Its forms and workflows find each one by its exact name,
+  so a renamed one is left off until they match.
 
 ---
 
