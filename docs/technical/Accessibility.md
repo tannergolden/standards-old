@@ -362,8 +362,8 @@ rest, so every interface gets each check below that applies to it.
   serves none of the account's.
 - **A barrier is a bug, never a feature request.** Triage sets its priority by what it stops a
   person from doing, as [Repository Labels](../references/Repository-Labels.md) sets out.
-- **Accessibility work carries the `type: accessibility` label**: the form sets it on a report, and
-  a fix's author on the pull request.
+- **Accessibility work says so**: the form gives a report the type Accessibility, and the pull
+  request that closes it takes the `type: accessibility` label.
 - **A fix lands with a test that fails without it**, wherever a tool can check the barrier, as
   Testing Strategy sets for every bug fix.
 - **Answer the person who reported it**, and offer a way around the barrier while the fix waits,

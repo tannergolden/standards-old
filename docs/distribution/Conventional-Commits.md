@@ -248,9 +248,8 @@ branch's name and Conventional commits for its commit's title.
 Where no release holds the change yet, the revert takes two more steps:
 
 - **Edit its merged pull request too**: retitle it for what is left, and take out its `BREAKING
-CHANGE:` footer and any `type: security` or `type: deprecation` label, first from the issue it
-  closes, or the daily run adds it again. The next version, its notes and its announcement count the
-  change until you do.
+CHANGE:` footer and any `type: security` or `type: deprecation` label. The next version, its
+  notes and its announcement count the change until you do.
 - **Reopen the issue it closed.** The release would otherwise mark that issue as shipped, since it
   holds the commit that closed it.
 
