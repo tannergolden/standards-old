@@ -182,9 +182,10 @@ stand, and says when to apply it.
 
 - **One value at a time** in `priority:`, `risk:`, `semver:` and `size:`. An item takes every
   `type:` and `area:` that holds.
-- **Color shows weight in `priority:`, `risk:` and `size:`**: red `#b60205` for the heaviest,
-  through `#d93f0b`, `#fbca04` and `#0e8a16`, to pale green `#c2e0c6` for the lightest. One color
-  means one weight in each family.
+- **Color shows weight in `priority:`, `risk:`, `semver:` and `size:`**: the darker a label, the
+  more it weighs. Each has a color of its own, so a glance tells them apart: `priority:` goes from
+  red to pale orange, `risk:` from dark to pale pink, `semver:` from dark to pale purple, and
+  `size:` from near black to near white.
 - **Everywhere else, color only tells labels apart**, and no two labels with one prefix share one.
 - **The name says what a label means**, so a color never carries a meaning the name does not.
 
@@ -192,10 +193,10 @@ stand, and says when to apply it.
 
 | Label                | Color     | Description                                                                                | Apply When                                                          |
 | :------------------- | :-------- | :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| `priority: critical` | `#b60205` | 🚨 Urgent. Production outage, severe crash, or security breach. Must be fixed immediately. | People cannot use it, or are at risk: it goes before all other work |
-| `priority: high`     | `#d93f0b` | 🛑 Blocking. Blocks a release or significant functionality. Needs attention very soon.     | It blocks a release or a main feature: next after anything critical |
-| `priority: medium`   | `#fbca04` | 🟡 Normal. Standard scheduled work. Important but does not block a release.                | Planned work that matters but blocks nothing                        |
-| `priority: low`      | `#0e8a16` | 🟢 Optional. Nice-to-have features or cosmetic tweaks. Pick up when time permits.          | A nice-to-have or a cosmetic fix, done when time allows             |
+| `priority: critical` | `#94021d` | 🚨 Urgent. Production outage, severe crash, or security breach. Must be fixed immediately. | People cannot use it, or are at risk: it goes before all other work |
+| `priority: high`     | `#d14400` | 🛑 Blocking. Blocks a release or significant functionality. Needs attention very soon.     | It blocks a release or a main feature: next after anything critical |
+| `priority: medium`   | `#f8a73f` | 📅 Normal. Standard scheduled work. Important but does not block a release.                | Planned work that matters but blocks nothing                        |
+| `priority: low`      | `#fbdcaa` | 🪶 Optional. Nice-to-have features or cosmetic tweaks. Pick up when time permits.          | A nice-to-have or a cosmetic fix, done when time allows             |
 
 An incident's issue takes `priority: critical` for a SEV-1 and `priority: high` for a SEV-2, the
 levels [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md) defines.
@@ -211,10 +212,10 @@ release's version is chosen.
 
 | Label           | Color     | Description                                                                    | Apply When                                                                                             |
 | :-------------- | :-------- | :----------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `semver: major` | `#b60205` | 💥 Breaking Change. Incompatible API changes. Bumps MAJOR version.             | It breaks something that depends on it: its title carries `!`, or its body a `BREAKING CHANGE:` footer |
-| `semver: minor` | `#1d76db` | 🎉 New Feature. Backward-compatible functionality. Bumps MINOR version.        | It adds a feature or deprecates one, and breaks nothing: a `feat` title, or `type: deprecation`        |
-| `semver: patch` | `#0e8a16` | 🩹 Bug Fix. Backward-compatible fix. Bumps PATCH version.                      | It changes what ships in any other way, such as a `fix`, `perf` or `refactor` title                    |
-| `semver: none`  | `#bfdadc` | 👻 Internal. Changes to tests, CI, or docs that do not require a version bump. | It changes nothing that ships, such as a `docs`, `test` or `ci` title alone                            |
+| `semver: major` | `#201374` | 💥 Breaking Change. Incompatible API changes. Bumps MAJOR version.             | It breaks something that depends on it: its title carries `!`, or its body a `BREAKING CHANGE:` footer |
+| `semver: minor` | `#624cd5` | 🎉 New Feature. Backward-compatible functionality. Bumps MINOR version.        | It adds a feature or deprecates one, and breaks nothing: a `feat` title, or `type: deprecation`        |
+| `semver: patch` | `#ce98f3` | 🩹 Bug Fix. Backward-compatible fix. Bumps PATCH version.                      | It changes what ships in any other way, such as a `fix`, `perf` or `refactor` title                    |
+| `semver: none`  | `#f1dfff` | 👻 Internal. Changes to tests, CI, or docs that do not require a version bump. | It changes nothing that ships, such as a `docs`, `test` or `ci` title alone                            |
 
 ### Risk
 
@@ -222,11 +223,11 @@ A pull request takes one when its reviewer should know how much could break.
 
 | Label            | Color     | Description                                                                  | Apply When                                                                        |
 | :--------------- | :-------- | :--------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| `risk: critical` | `#b60205` | ☢️ Extremely high risk. Likely to cause outages or break core functionality. | A mistake would take down what the repository runs or ships, or its core features |
-| `risk: high`     | `#d93f0b` | 🔥 High chance of side effects. Requires extensive regression testing.       | It could break things beyond its diff: test around it, not only what it touches   |
-| `risk: medium`   | `#fbca04` | 🌩️ Moderate risk. Changes logic that could impact other components.          | It changes logic that other parts depend on                                       |
-| `risk: low`      | `#0e8a16` | 🌤️ Minimal risk. Unlikely to cause regressions or side effects.              | A contained change that nothing else depends on                                   |
-| `risk: none`     | `#c2e0c6` | 🏳️ Zero risk. Changes to documentation, comments, or formatting only.        | Only documentation, comments or formatting change                                 |
+| `risk: critical` | `#64034a` | ☢️ Extremely high risk. Likely to cause outages or break core functionality. | A mistake would take down what the repository runs or ships, or its core features |
+| `risk: high`     | `#a43f84` | 🔥 High chance of side effects. Requires extensive regression testing.       | It could break things beyond its diff: test around it, not only what it touches   |
+| `risk: medium`   | `#fc79ac` | 🌩️ Moderate risk. Changes logic that could impact other components.          | It changes logic that other parts depend on                                       |
+| `risk: low`      | `#fbbae1` | 🌤️ Minimal risk. Unlikely to cause regressions or side effects.              | A contained change that nothing else depends on                                   |
+| `risk: none`     | `#feedf5` | 🏳️ Zero risk. Changes to documentation, comments, or formatting only.        | Only documentation, comments or formatting change                                 |
 
 ### Status & Lifecycle
 
@@ -235,16 +236,16 @@ longer holds.
 
 | Label                      | Color     | Description                                                                           | Apply When                                                                                                                                           |
 | :------------------------- | :-------- | :------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status: needs triage`     | `#f9d0c4` | 🔍 New issue waiting for a maintainer to validate and categorize it.                  | The issue form sets it as the issue opens, and the Issue Status workflow when one reopens with no `status:` label left; triage takes it off          |
-| `status: ready`            | `#0e8a16` | ✅ Triaged and specified; ready for someone to pick up.                               | Triage accepted it, and it says enough for someone to start                                                                                          |
-| `status: needs info`       | `#f7c6c7` | 🗣️ Waiting on the author for details; a reply un-sticks it, silence lets it go stale. | Triage needs an answer from the author: ask for it in a comment. The Author answered job (Daily Upkeep) takes it off once they answer                |
-| `status: in progress`      | `#c5def5` | 🏗️ A contributor is actively working on this task.                                    | Someone has started: assign them as well                                                                                                             |
-| `status: needs review`     | `#bfd4f2` | 👀 Code is written and the Pull Request is waiting for peer review.                   | On an issue whose pull request is open and waiting for review. A pull request shows its own review state                                             |
-| `status: blocked`          | `#e99695` | ⛔ Work cannot proceed due to external factors or dependencies.                       | Work waits on something outside it, such as a decision or another project. When that is another issue, also mark it blocked by that issue            |
-| `status: on hold`          | `#fbca04` | ⏸️ Intentionally paused; work is deferred for now.                                    | Work stops on purpose, though nothing blocks it                                                                                                      |
-| `status: conflict`         | `#d93f0b` | 🔀 The pull request has merge conflicts that must be resolved.                        | Its branch conflicts with its base. The Merge conflict job (Content Checks) sets it, and takes it off once the conflict is resolved                  |
-| `status: stale`            | `#fef2c0` | 🕸️ Inactive for a long period; will be closed if no further activity occurs.          | Silent too long, as [When An Item Goes Stale](#when-an-item-goes-stale) sets out                                                                     |
-| `status: awaiting release` | `#5319e7` | 🚢 Merged and waiting for the next release; the fix exists but is not published yet.  | Its fix merged, which closed the issue, but no release ships it yet. The Issue Status workflow takes it off when one does, or when the issue reopens |
+| `status: needs triage`     | `#f8af72` | 🔍 New issue waiting for a maintainer to validate and categorize it.                  | The issue form sets it as the issue opens, and the Issue Status workflow when one reopens with no `status:` label left; triage takes it off          |
+| `status: ready`            | `#8eeda5` | ✅ Triaged and specified; ready for someone to pick up.                               | Triage accepted it, and it says enough for someone to start                                                                                          |
+| `status: needs info`       | `#f6ea6e` | 🗣️ Waiting on the author for details; a reply un-sticks it, silence lets it go stale. | Triage needs an answer from the author: ask for it in a comment. The Author answered job (Daily Upkeep) takes it off once they answer                |
+| `status: in progress`      | `#72b3f3` | 🏗️ A contributor is actively working on this task.                                    | Someone has started: assign them as well                                                                                                             |
+| `status: needs review`     | `#71e4f1` | 👀 Code is written and the Pull Request is waiting for peer review.                   | On an issue whose pull request is open and waiting for review. A pull request shows its own review state                                             |
+| `status: blocked`          | `#f48c81` | ⛔ Work cannot proceed due to external factors or dependencies.                       | Work waits on something outside it, such as a decision or another project. When that is another issue, also mark it blocked by that issue            |
+| `status: on hold`          | `#9c7e4f` | ⏸️ Intentionally paused; work is deferred for now.                                    | Work stops on purpose, though nothing blocks it                                                                                                      |
+| `status: conflict`         | `#f056b0` | 🔀 The pull request has merge conflicts that must be resolved.                        | Its branch conflicts with its base. The Merge conflict job (Content Checks) sets it, and takes it off once the conflict is resolved                  |
+| `status: stale`            | `#95a7a0` | 🕸️ Inactive for a long period; will be closed if no further activity occurs.          | Silent too long, as [When An Item Goes Stale](#when-an-item-goes-stale) sets out                                                                     |
+| `status: awaiting release` | `#8c5ccc` | 🚢 Merged and waiting for the next release; the fix exists but is not published yet.  | Its fix merged, which closed the issue, but no release ships it yet. The Issue Status workflow takes it off when one does, or when the issue reopens |
 
 ### Continuous Integration
 
@@ -260,11 +261,11 @@ them for the pull request an issue needs.
 
 | Label               | Color     | Description                                                                        | Apply When                                                          |
 | :------------------ | :-------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| `size: extra small` | `#c2e0c6` | 🐜 Tiny change. Fewer than 10 changed lines, such as a typo or a one-line fix.     | Fewer than 10 changed lines                                         |
-| `size: small`       | `#0e8a16` | 🔹 Small change. 10 to 49 changed lines.                                           | 10 to 49 changed lines                                              |
-| `size: medium`      | `#fbca04` | 🔶 Medium change. 50 to 199 changed lines.                                         | 50 to 199 changed lines                                             |
-| `size: large`       | `#d93f0b` | 🟥 Large change. 200 or more changed lines, within what one pull request may hold. | 200 changed lines or more, up to the most one pull request may hold |
-| `size: extra large` | `#b60205` | 🦕 Too large. More changed lines than one pull request may hold; split it.         | More than one pull request may hold: split it                       |
+| `size: extra small` | `#f6f8f9` | 🐜 Tiny change. Fewer than 10 changed lines, such as a typo or a one-line fix.     | Fewer than 10 changed lines                                         |
+| `size: small`       | `#b4b9bb` | 🐇 Small change. 10 to 49 changed lines.                                           | 10 to 49 changed lines                                              |
+| `size: medium`      | `#79909b` | 🐎 Medium change. 50 to 199 changed lines.                                         | 50 to 199 changed lines                                             |
+| `size: large`       | `#5f6371` | 🐘 Large change. 200 or more changed lines, within what one pull request may hold. | 200 changed lines or more, up to the most one pull request may hold |
+| `size: extra large` | `#17212d` | 🦕 Too large. More changed lines than one pull request may hold; split it.         | More than one pull request may hold: split it                       |
 
 ### Change Types
 
@@ -273,21 +274,21 @@ issue takes a [type](#-issue-types--fields) instead.
 
 | Label                 | Color     | Description                                                                                  | Apply When                                                                                                                                                                                                             |
 | :-------------------- | :-------- | :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type: security`      | `#b60205` | 🔒 Security fixes, patches, or vulnerability resolution.                                     | A `security` title, or other work that fixes a vulnerability or hardens security. An unfixed vulnerability is reported privately, as [Security & Secrets](../operations/Security-&-Secrets.md) says, never in an issue |
-| `type: tests`         | `#c2e0c6` | 🧪 Adding, updating, or fixing unit/integration/E2E tests.                                   | A `test` title                                                                                                                                                                                                         |
-| `type: documentation` | `#0052cc` | 📚 Improvements or additions to documentation/READMEs.                                       | A `docs` title                                                                                                                                                                                                         |
-| `type: chore`         | `#bfdadc` | 🔧 Routine maintenance, dependency updates, or build scripts.                                | A `chore` title                                                                                                                                                                                                        |
-| `type: refactor`      | `#c5def5` | ♻️ Code changes that improve structure or quality without changing behavior.                 | A `refactor` title                                                                                                                                                                                                     |
-| `type: performance`   | `#fbca04` | ⚡ Improvements to speed, memory usage, or resource optimization.                            | A `perf` title                                                                                                                                                                                                         |
+| `type: security`      | `#5a0219` | 🔒 Security fixes, patches, or vulnerability resolution.                                     | A `security` title, or other work that fixes a vulnerability or hardens security. An unfixed vulnerability is reported privately, as [Security & Secrets](../operations/Security-&-Secrets.md) says, never in an issue |
+| `type: tests`         | `#107e46` | 🧪 Adding, updating, or fixing unit/integration/E2E tests.                                   | A `test` title                                                                                                                                                                                                         |
+| `type: documentation` | `#097e9f` | 📚 Improvements or additions to documentation/READMEs.                                       | A `docs` title                                                                                                                                                                                                         |
+| `type: chore`         | `#b8873d` | 🔧 Routine maintenance, dependency updates, or build scripts.                                | A `chore` title                                                                                                                                                                                                        |
+| `type: refactor`      | `#0f9d9e` | ♻️ Code changes that improve structure or quality without changing behavior.                 | A `refactor` title                                                                                                                                                                                                     |
+| `type: performance`   | `#fbd51b` | ⚡ Improvements to speed, memory usage, or resource optimization.                            | A `perf` title                                                                                                                                                                                                         |
 | `type: release`       | `#5319e7` | 🚀 Tasks specifically related to shipping a new version or deploying.                        | A promotion or a back-merge, which the Type and semver labels job (Pull Request Triage) labels, or other work to ship a version or deploy it                                                                           |
-| `type: accessibility` | `#006b75` | ♿ Fixes or features to ensure A11y compliance.                                              | It closes an issue of type Accessibility, or removes a barrier for someone using a screen reader, a keyboard alone or other assistive technology                                                                       |
+| `type: accessibility` | `#c21c7a` | ♿ Fixes or features to ensure A11y compliance.                                              | It closes an issue of type Accessibility, or removes a barrier for someone using a screen reader, a keyboard alone or other assistive technology                                                                       |
 | `type: bug`           | `#d73a4a` | 🐛 An unexpected problem or unintended behavior in the code.                                 | A `fix` title                                                                                                                                                                                                          |
-| `type: feature`       | `#1d76db` | ✨ A request for new functionality or capability.                                            | A `feat` title                                                                                                                                                                                                         |
-| `type: build`         | `#e4e669` | 🏗️ Build system, packaging, or external dependency changes.                                  | A `build` title                                                                                                                                                                                                        |
-| `type: ci`            | `#bfd4f2` | ⚙️ CI configuration, workflows, or pipeline changes.                                         | A `ci` title                                                                                                                                                                                                           |
-| `type: style`         | `#f9d0c4` | 🎨 Formatting and whitespace only; no change to behaviour.                                   | A `style` title                                                                                                                                                                                                        |
-| `type: revert`        | `#e99695` | ⏪ Reverts an earlier change; the commit undone is named in the body.                        | A `revert` title                                                                                                                                                                                                       |
-| `type: deprecation`   | `#d93f0b` | ⚠️ Still works today, scheduled for removal in a future major; the warning before the break. | It marks something for removal in a later major version, which works until then                                                                                                                                        |
+| `type: feature`       | `#0d5bff` | ✨ A request for new functionality or capability.                                            | A `feat` title                                                                                                                                                                                                         |
+| `type: build`         | `#6a740e` | 🏗️ Build system, packaging, or external dependency changes.                                  | A `build` title                                                                                                                                                                                                        |
+| `type: ci`            | `#032763` | ⚙️ CI configuration, workflows, or pipeline changes.                                         | A `ci` title                                                                                                                                                                                                           |
+| `type: style`         | `#f57cea` | 🎨 Formatting and whitespace only; no change to behaviour.                                   | A `style` title                                                                                                                                                                                                        |
+| `type: revert`        | `#892e0b` | ⏪ Reverts an earlier change; the commit undone is named in the body.                        | A `revert` title                                                                                                                                                                                                       |
+| `type: deprecation`   | `#ff8c21` | ⚠️ Still works today, scheduled for removal in a future major; the warning before the break. | It marks something for removal in a later major version, which works until then                                                                                                                                        |
 
 ### Technical Areas
 
@@ -295,17 +296,17 @@ An issue or a pull request takes one for each part of the repository it touches.
 
 | Label                  | Color     | Description                                                                       | Apply When                                                        |
 | :--------------------- | :-------- | :-------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
-| `area: infrastructure` | `#006b75` | 🧱 Core infrastructure, cloud resources, CI/CD pipelines, or hosting.             | Where it runs and how it gets there, rather than the code itself  |
-| `area: dx`             | `#c5def5` | 💻 Developer Experience: Tooling, scripts, and workflows to improve productivity. | What people working on the repository use, not what its users get |
-| `area: governance`     | `#5319e7` | ⚖️ Licenses, code of conduct, security policies, and contribution guidelines.     | The files that set how people take part                           |
-| `area: frontend`       | `#bfdadc` | 🌐 Client-side code, web interface, or browser logic.                             | Code that runs in the browser or another client                   |
-| `area: backend`        | `#008672` | ⚙️ Server-side logic, databases, or API endpoints.                                | Code that runs on a server                                        |
-| `area: mobile`         | `#1d76db` | 📱 iOS or Android code, native or cross-platform.                                 | Code that runs on a phone or tablet                               |
-| `area: ui/ux`          | `#fef2c0` | 🎨 Visual design, CSS styling, or user experience flows.                          | How it looks and how a flow works, whichever side the code is on  |
-| `area: database`       | `#fbca04` | 🗄️ SQL queries, schema changes, or migrations.                                    | Stored data: its queries, schema and migrations                   |
-| `area: api`            | `#bfd4f2` | 📡 REST or GraphQL interface definitions.                                         | The contract other code calls, rather than the code behind it     |
-| `area: analytics`      | `#d4c5f9` | 📈 Tracking, data logging, or business intelligence.                              | What is measured about use, and the reports built on it           |
-| `area: i18n`           | `#0052cc` | 🌍 Internationalization, translations, or localization.                           | Text and formats that change with a reader's language or region   |
+| `area: infrastructure` | `#9bc2d4` | 🧱 Core infrastructure, cloud resources, CI/CD pipelines, or hosting.             | Where it runs and how it gets there, rather than the code itself  |
+| `area: dx`             | `#d7e2fe` | 💻 Developer Experience: Tooling, scripts, and workflows to improve productivity. | What people working on the repository use, not what its users get |
+| `area: governance`     | `#aa9efa` | ⚖️ Licenses, code of conduct, security policies, and contribution guidelines.     | The files that set how people take part                           |
+| `area: frontend`       | `#d2f9f9` | 🌐 Client-side code, web interface, or browser logic.                             | Code that runs in the browser or another client                   |
+| `area: backend`        | `#acd7b8` | ⚙️ Server-side logic, databases, or API endpoints.                                | Code that runs on a server                                        |
+| `area: mobile`         | `#ede9d4` | 📱 iOS or Android code, native or cross-platform.                                 | Code that runs on a phone or tablet                               |
+| `area: ui/ux`          | `#f6ccd8` | 🎨 Visual design, CSS styling, or user experience flows.                          | How it looks and how a flow works, whichever side the code is on  |
+| `area: database`       | `#feec7c` | 🗄️ SQL queries, schema changes, or migrations.                                    | Stored data: its queries, schema and migrations                   |
+| `area: api`            | `#cef8a8` | 📡 REST or GraphQL interface definitions.                                         | The contract other code calls, rather than the code behind it     |
+| `area: analytics`      | `#f7b0ff` | 📈 Tracking, data logging, or business intelligence.                              | What is measured about use, and the reports built on it           |
+| `area: i18n`           | `#ffab8f` | 🌍 Internationalization, translations, or localization.                           | Text and formats that change with a reader's language or region   |
 
 ### GitHub Defaults & Community
 
@@ -434,6 +435,9 @@ It never deletes a label, so renaming and retiring one stay by hand.
 - **A shared label takes the set's form**: a lowercase name, as `<family>: <value>` where a family
   fits; a color no other label with its prefix uses; and a description that starts with one emoji
   and fits GitHub's limit of 100 characters.
+- **Check a new color in both of GitHub's themes.** The name reads at 4.5:1 or more in each. The
+  dark theme lightens every dark label, so two shades of one color can look alike there: shift the
+  color a little too.
 
 GitHub's command line, `gh`, copies, creates and renames labels in one line each, for a change the
 workflow does not make. Add
