@@ -140,22 +140,22 @@ The labels also sort it into the groups of a release's notes, which
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets out. GitHub's generated notes
 can do the sorting. A pull request goes in the first row whose label it carries:
 
-| Group In The Notes    | Labels                                                                      |
-| :-------------------- | :-------------------------------------------------------------------------- |
-| Left out of the notes | `type: release`, which every promotion and back-merge takes, in every group |
-| Breaking changes      | `semver: major`                                                             |
-| Security fixes        | `type: security`                                                            |
-| Deprecations          | `type: deprecation`                                                         |
-| Accessibility         | `type: accessibility`                                                       |
-| Features              | `type: feature`                                                             |
-| Fixes                 | `type: bug`                                                                 |
-| Performance           | `type: performance`                                                         |
-| Reverts               | `type: revert`                                                              |
-| Documentation         | `type: documentation`                                                       |
-| Dependencies          | `dependencies`                                                              |
-| Maintenance           | `type: build` or `type: chore`                                              |
-| Left out of the notes | `type: tests`, `type: ci`, `type: style` or `type: refactor`                |
-| Other changes         | Any other                                                                   |
+| Group In The Notes    | Labels                                                                                                     |
+| :-------------------- | :--------------------------------------------------------------------------------------------------------- |
+| Left out of the notes | `type: release` and `type: pre-release`, one of which every promotion and back-merge takes, in every group |
+| Breaking changes      | `semver: major`                                                                                            |
+| Security fixes        | `type: security`                                                                                           |
+| Deprecations          | `type: deprecation`                                                                                        |
+| Accessibility         | `type: accessibility`                                                                                      |
+| Features              | `type: feature`                                                                                            |
+| Fixes                 | `type: bug`                                                                                                |
+| Performance           | `type: performance`                                                                                        |
+| Reverts               | `type: revert`                                                                                             |
+| Documentation         | `type: documentation`                                                                                      |
+| Dependencies          | `dependencies`                                                                                             |
+| Maintenance           | `type: build` or `type: chore`                                                                             |
+| Left out of the notes | `type: tests`, `type: ci`, `type: style` or `type: refactor`                                               |
+| Other changes         | Any other                                                                                                  |
 
 The labels an author adds come before the `type:` label a title sets, so they decide the group:
 an accessibility fix titled `fix` goes under Accessibility. `dependencies` comes before
@@ -259,13 +259,13 @@ Size counts a pull request's changed lines, as
 [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) does, or estimates
 them for the pull request an issue needs.
 
-| Label               | Color     | Description                                                                        | Apply When                                                          |
-| :------------------ | :-------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| `size: extra small` | `#f6f8f9` | 🐜 Tiny change. Fewer than 10 changed lines, such as a typo or a one-line fix.     | Fewer than 10 changed lines                                         |
-| `size: small`       | `#b4b9bb` | 🐇 Small change. 10 to 49 changed lines.                                           | 10 to 49 changed lines                                              |
-| `size: medium`      | `#79909b` | 🐎 Medium change. 50 to 199 changed lines.                                         | 50 to 199 changed lines                                             |
-| `size: large`       | `#5f6371` | 🐘 Large change. 200 or more changed lines, within what one pull request may hold. | 200 changed lines or more, up to the most one pull request may hold |
-| `size: extra large` | `#17212d` | 🦕 Too large. More changed lines than one pull request may hold; split it.         | More than one pull request may hold: split it                       |
+| Label               | Color     | Description                                                                    | Apply When                                           |
+| :------------------ | :-------- | :----------------------------------------------------------------------------- | :--------------------------------------------------- |
+| `size: extra small` | `#f6f8f9` | 🐜 Tiny change. Fewer than 50 changed lines, such as a typo or a one-line fix. | Fewer than 50 changed lines                          |
+| `size: small`       | `#b4b9bb` | 🐇 Small change. 50 to 99 changed lines.                                       | 50 to 99 changed lines                               |
+| `size: medium`      | `#79909b` | 🐎 Medium change. 100 to 249 changed lines.                                    | 100 to 249 changed lines                             |
+| `size: large`       | `#5f6371` | 🐘 Large change. 250 to 499 changed lines.                                     | 250 to 499 changed lines                             |
+| `size: extra large` | `#17212d` | 🦕 Very large change. 500 or more changed lines; split it past about 1,000.    | 500 changed lines or more: split it past about 1,000 |
 
 ### Change Types
 
@@ -280,7 +280,8 @@ issue takes a [type](#-issue-types--fields) instead.
 | `type: chore`         | `#b8873d` | 🔧 Routine maintenance, dependency updates, or build scripts.                                | A `chore` title                                                                                                                                                                                                        |
 | `type: refactor`      | `#0f9d9e` | ♻️ Code changes that improve structure or quality without changing behavior.                 | A `refactor` title                                                                                                                                                                                                     |
 | `type: performance`   | `#fbd51b` | ⚡ Improvements to speed, memory usage, or resource optimization.                            | A `perf` title                                                                                                                                                                                                         |
-| `type: release`       | `#5319e7` | 🚀 Tasks specifically related to shipping a new version or deploying.                        | A promotion or a back-merge, which the Type and semver labels job (Pull Request Triage) labels, or other work to ship a version or deploy it                                                                           |
+| `type: release`       | `#5319e7` | 🚀 Tasks specifically related to shipping a new version or deploying.                        | Any other promotion or a back-merge, which the Type and semver labels job (Pull Request Triage) labels, or other work to ship a version or deploy it                                                                   |
+| `type: pre-release`   | `#9c72f9` | 🚧 A promotion into Preview, to try its release candidate before the full release.           | A promotion into `Preview`, in place of `type: release`                                                                                                                                                                |
 | `type: accessibility` | `#c21c7a` | ♿ Fixes or features to ensure A11y compliance.                                              | It closes an issue of type Accessibility, or removes a barrier for someone using a screen reader, a keyboard alone or other assistive technology                                                                       |
 | `type: bug`           | `#d73a4a` | 🐛 An unexpected problem or unintended behavior in the code.                                 | A `fix` title                                                                                                                                                                                                          |
 | `type: feature`       | `#0d5bff` | ✨ A request for new functionality or capability.                                            | A `feat` title                                                                                                                                                                                                         |
