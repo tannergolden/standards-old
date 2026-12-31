@@ -44,8 +44,8 @@ for building and credentials still hold.
 - **Environment**: a place an artifact runs, such as `Preview`, and the GitHub setting of that name
   that guards deploys to it.
 
-This account practices continuous delivery. A promotion into `Preview` deploys there. A release
-deploys to `Release` once a person publishes it, as
+This account practices continuous delivery. A promotion into `Preview` deploys there, and one into
+`Release` publishes a release and deploys it. A person decides both, by merging, as
 [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md) and
 [Releases & Versioning](Releases-&-Versioning.md) describe.
 
@@ -254,12 +254,12 @@ jobs:
 
 ### From Branch To Environment
 
-| When                                             | The pipeline                                                              | Deploys to            |
-| :----------------------------------------------- | :------------------------------------------------------------------------ | :-------------------- |
-| A pull request, or a push to a long-lived branch | Runs the checks                                                           | No environment        |
-| A promotion merges into `Preview`                | Runs the checks, then builds, stores, deploys and validates the candidate | `Preview`             |
-| A version tag is pushed on `Release`             | Checks the tag's tree against the candidate's tag, and readies the draft  | No environment        |
-| A person publishes the release                   | Deploys the release's assets                                              | `Release`: production |
+| When                                             | The pipeline                                                                             | Deploys to            |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------- | :-------------------- |
+| A pull request, or a push to a long-lived branch | Runs the checks                                                                          | No environment        |
+| A promotion merges into `Preview`                | Runs the checks, then builds, publishes, deploys and validates the candidate             | `Preview`             |
+| A promotion merges into `Release`                | Runs the checks, then publishes the release with its candidate's files, and deploys them | `Release`: production |
+| A hotfix merges into `Release`                   | Runs the checks, then builds, publishes and deploys the release                          | `Release`: production |
 
 A repository may give `Development` an environment of its own, deployed the same way as `Preview`.
 
@@ -272,15 +272,15 @@ asks. Even so, what ships is built only once: DORA and Continuous Delivery both 
 package in every environment, so what users run is exactly what `Preview` validated.
 
 - **Build the candidate once.** A promotion into `Preview` builds it from the merged commit, with
-  its SBOMs and attestations. CI stores it on the draft release of its version, and an image in its
-  registry, then deploys that artifact to `Preview` and, once published, to `Release`.
-- **Release only what `Preview` validated.** Once `Release` is tagged, CI compares the tag's tree
-  with the commit the candidate was built from, which its `-rc.N` tag marks: `git diff --quiet
-<commit> <tag>` exits with 0 when they match. They differ only when `Release` holds what `Preview`
-  lacks, such as a hotfix not yet promoted, and the release then fails. Without that tag, nothing is
-  compared.
-- **A hotfix skips `Preview`**, the one change that does: its pull request's checks validate it,
-  and CI builds its release once, from the tag it gets on `Release`.
+  its SBOMs and attestations. The files go on the candidate's own release, and an image in its
+  registry. `Release` then ships and deploys those same files.
+- **Release only what `Preview` validated.** The check on a promotion into `Release` passes only
+  where the latest commit on `Preview` is a published candidate that holds every hotfix. So the
+  merge leaves on `Release` exactly the tree that was tried.
+- **A hotfix skips `Preview`**, the one change that does: its pull request's checks validate it, and
+  CI builds its release once, from the commit its merge leaves on `Release`.
+- **Build before the tag.** A failed build then leaves no tag and publishes nothing. For a package
+  installed by its tag, such as a Go module, the tag is the publication.
 - **A build that ships nothing is a check.** Every other run of the `build` job proves the tree
   builds, and its output is thrown away.
 - **Configuration comes from the environment.** What differs between `Preview` and `Release` is set
@@ -293,15 +293,15 @@ The candidate's path from the promotion to production, with the point where each
 ```mermaid
 flowchart LR
     accTitle: The candidate's path to production
-    accDescr: A promotion into Preview builds the candidate once and deploys it to Preview. If validation fails, the fix goes to Development and is promoted again. If it passes, Preview is promoted into Release and tagged. If the tag's tree does not match the candidate's commit, the release fails. If it matches, a person publishes the release and the same candidate deploys to production, where a failed smoke test rolls it back.
-    promo[Promote into Preview] --> build[Build once]
+    accDescr: A promotion into Preview builds the candidate once, publishes it as a pre-release and deploys it to Preview. If validation fails, the fix goes to Development and is promoted again. If it passes, Preview is promoted into Release. A candidate that lacks a hotfix is refused there, and the fix is promoted first. Otherwise the merge publishes the release with the candidate's files and deploys them to production, where a failed smoke test rolls it back.
+    promo[Promote into Preview] --> build[Build and publish once]
     build --> val{Passes on Preview?}
     val -->|no| fix[Fix on Development]
     fix --> promo
-    val -->|yes| tag[Promote and tag]
-    tag --> tree{Same tree?}
-    tree -->|no| stop[Release fails]
-    tree -->|yes| pub[Publish and deploy]
+    val -->|yes| held{Holds every hotfix?}
+    held -->|no| back2[Merge the hotfix back]
+    back2 --> promo
+    held -->|yes| pub[Promote, publish, deploy]
     pub --> smoke{Smoke test passes?}
     smoke -->|no| back[Roll back]
 ```
@@ -326,9 +326,10 @@ and the pipeline acts.
   change the code to keep what changed.
 - **A schema change runs in the deploy**, from the artifact being deployed, as
   [Database Changes & Migrations](Database-Changes-&-Migrations.md) sets out.
-- **A person deploys by promoting or publishing**, never by starting a deploy workflow by hand, as
-  [Every Run Has A Cause](#every-run-has-a-cause) sets out. To deploy an earlier release again,
-  re-run the deploy from that release's own workflow run. The environment's rules still apply.
+- **A person deploys by merging a promotion or a hotfix**, never by starting a deploy workflow by
+  hand, as [Every Run Has A Cause](#every-run-has-a-cause) sets out. To deploy an earlier release
+  again, re-run the deploy from that release's own workflow run. The environment's rules still
+  apply.
 - **Deploy only verified assets.** The deploy to `Release` checks each asset against its release, as
   [What A Release Ships](Releases-&-Versioning.md#-what-a-release-ships) shows, and stops at the
   first asset that does not match.
@@ -346,13 +347,14 @@ deployment, so anyone can see which version runs where.
 > workflow that names a missing environment creates it, with no protection rules.
 
 - **Each environment deploys only from its own refs.** `Preview`'s deployment rule names the
-  `Preview` branch, and `Release`'s names the release tags, `v*.*.*`. The deploy to `Release` skips
-  a pre-release, which that pattern also matches.
+  `Preview` branch, and `Release`'s names the `Release` branch, since the deploy runs in the release
+  run that the merge starts. The two environments a release itself uses,
+  [`release-signing` and `major-release`](../operations/Repository-Settings.md), hold no deploy.
 - **One deploy at a time**: an environment's deploy jobs share a concurrency group, without
   `cancel-in-progress`, so none stops halfway.
 - **A reviewer guards `Release` once a second maintainer joins.** It then requires one, with
   self-review prevented, where the repository's plan offers it. While one maintainer works alone,
-  publishing the release is the approval.
+  merging the promotion is the approval.
 - **A private repository on GitHub Free has no environments**: its deploy job checks the ref, and
   [Security & Secrets](../operations/Security-&-Secrets.md) covers its secrets.
 
@@ -443,8 +445,8 @@ These rules cover how a workflow is written, pinned and given its permissions.
 
 Every workflow runs on an event or a schedule, and none takes a manual trigger
 (`workflow_dispatch`). An event records why each run happened, a schedule runs whether or not
-anyone remembers, and a deploy happens because a release was promoted or published, not because
-someone pressed a button.
+anyone remembers, and a deploy happens because a promotion was merged, not because someone pressed a
+button.
 
 There are two exceptions:
 
@@ -455,6 +457,10 @@ There are two exceptions:
 - **The `⏰ Schedule` caller**, which a person can run again by hand after a scheduled run failed or
   GitHub dropped it, rather than wait a day for the next one. A manual run does what a scheduled
   run does, so its cause is still the schedule it makes up for.
+
+A release needs none either. What a workflow does with `GITHUB_TOKEN` starts no other workflow, so a
+published release or a pushed tag starts nothing. Each job that follows a release, such as the
+deploy, therefore runs in the release run itself.
 
 ### Tokens & Permissions
 

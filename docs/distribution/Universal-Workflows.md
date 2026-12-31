@@ -154,7 +154,9 @@ there reading it first.
    that input is required and has no default, since any default would be wrong for some
    repository.
 3. **It uses no secrets.** It works with the caller's `GITHUB_TOKEN` alone, so nothing is stored in,
-   or passed from, any repository.
+   or passed from, any repository. The one exception is the release key, which signs each version's
+   tag, since GitHub signs none a workflow makes. Without it, the workflow stops and asks a person
+   to sign.
 4. **It asks for the least it needs.** It opens with `permissions: {}`, and each job grants only
    what it uses, with a comment saying why, as
    [Tokens & Permissions](Continuous-Integration-&-Delivery.md#tokens--permissions) sets out. The
@@ -209,6 +211,9 @@ workflow that opens an issue, universal or a repository's own:
   links the pull request, as
   [Who Fills In An Issue](../references/Repository-Labels.md#who-fills-in-an-issue) sets out.
 - **It keeps what a person chose** there in each later run.
+- **Closing it says no**, where the issue offers something rather than reports a fault, as
+  [the release issue](Releases-&-Versioning.md#the-release-issue) does. The workflow then offers the
+  same thing no more.
 
 All of these are required. An issue's fields are optional, for workflows and people alike.
 
@@ -235,15 +240,15 @@ Each repository calls `.github` through seven callers, one for each kind of even
 universal workflow. Every job in a caller runs on every event that starts it, so a pull request
 lists each of the callers' checks once, and none of them as skipped:
 
-| Caller                 | A repository's file       | Runs on                                                                                            | Holds the workflows that                                                                                    |
-| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
-| 🔀 Pull Request        | `pull-request.yml`        | A pull request opened, reopened, pushed to, edited or relabeled                                    | Gate a merge, such as the secret scan and sign-off, and hold it to the rules                                |
-| 🏁 Pull Request Closed | `pull-request-closed.yml` | A pull request closed                                                                              | Delete the branch of one closed unmerged                                                                    |
-| 📤 Push                | `push.yml`                | A push to a long-lived branch                                                                      | Check what merged, and track a failing branch in an issue                                                   |
-| ⏰ Schedule            | `schedule.yml`            | A daily schedule, or a person running it again by hand after a missed run                          | Sweep for stale items, wrong labels, and new findings on an unchanged tree                                  |
-| 🔔 Tracking            | `tracking.yml`            | An issue closed or reopened, a pull request opened, reopened, marked ready, made a draft or closed | Keep the status label of each issue true as its work moves                                                  |
-| 💬 Issue Labeled       | `issue-labeled.yml`       | An issue labeled                                                                                   | Point a question asked as an issue to Discussions, and close the issue                                      |
-| 🏷️ Release Tag         | `release-tag.yml`         | A pushed version tag, or a release published                                                       | Check the tag and draft its release, then announce the release and clear the status labels of what it ships |
+| Caller                 | A repository's file       | Runs on                                                                                            | Holds the workflows that                                                                                   |
+| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| 🔀 Pull Request        | `pull-request.yml`        | A pull request opened, reopened, pushed to, edited or relabeled                                    | Gate a merge, such as the secret scan and sign-off, and hold it to the rules                               |
+| 🏁 Pull Request Closed | `pull-request-closed.yml` | A pull request closed                                                                              | Delete the branch of one closed unmerged                                                                   |
+| 📤 Push                | `push.yml`                | A push to a long-lived branch                                                                      | Check what merged, track a failing branch in an issue, and offer the next release                          |
+| ⏰ Schedule            | `schedule.yml`            | A daily schedule, or a person running it again by hand after a missed run                          | Sweep for stale items, wrong labels and new findings on an unchanged tree, and offer the next release      |
+| 🔔 Tracking            | `tracking.yml`            | An issue closed or reopened, a pull request opened, reopened, marked ready, made a draft or closed | Keep the status label of each issue true as its work moves, and heed a release issue closed by hand        |
+| 💬 Issue Labeled       | `issue-labeled.yml`       | An issue labeled                                                                                   | Point a question asked as an issue to Discussions, and close the issue                                     |
+| 🚀 Release             | `release.yml`             | A push to `Preview` or `Release`, which a merged promotion or hotfix leaves                        | Count the version, draft, sign and publish the release, announce it, and clear the labels of what it ships |
 
 A closed pull request is the one exception. A label or an edit still starts 🔀 Pull Request there,
 though no merge is left to gate. So each of its jobs that gates the merge carries
@@ -266,7 +271,7 @@ reusable workflow, and each caller calls the groups for its events.
 | Baseline Checks     | Secret scan, Workflow lint, Repository hygiene                                        | Pull requests, pushes and the schedule |
 | Content Checks      | Prose lint, License check, Merge conflict                                             | Pull requests and pushes               |
 | Pull Request Checks | Sign-off, Conventional commits, Branch flow                                           | Pull requests                          |
-| Pull Request Triage | Size label, Type and semver labels, Release preview                                   | Pull requests and the schedule         |
+| Pull Request Triage | Size label, Type label, Semver label, Next version                                    | Pull requests and the schedule         |
 | Daily Upkeep        | Author answered then Stale, Bot pull requests                                         | The schedule                           |
 | Weekly Upkeep       | Documentation index, Related links, License section, Status notices, Repository links | The schedule, on Mondays               |
 
@@ -299,7 +304,12 @@ reusable workflow, and each caller calls the groups for its events.
   would be logic outside `.github`, unshared and unreviewed there.
 - **`permissions: {}` at the top**, and on each calling job exactly the permissions its called
   workflow lists, each with a comment saying why.
-- **No secrets.** A caller passes none, and never `secrets: inherit`.
+- **No secrets but one.** 🚀 Release passes `RELEASE_SIGNING_KEY` by name, which holds
+  [the release key](../operations/Security-&-Secrets.md#the-release-key). No other caller passes a
+  secret, and none uses `secrets: inherit`.
+- **A repository's own jobs, on `🚀 Release` alone.** Its build goes between the shared jobs that
+  draft and publish, and its deploy after them, since a release a workflow publishes starts no
+  workflow. They hold steps, as no other caller's job does.
 - **No manual trigger, except on `⏰ Schedule`.** A caller runs on events and schedules alone, never
   `workflow_dispatch`, as
   [Every Run Has A Cause](Continuous-Integration-&-Delivery.md#every-run-has-a-cause) sets out.
@@ -318,8 +328,8 @@ reusable workflow, and each caller calls the groups for its events.
   [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires.
 - **The concurrency group** from
   [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md#fast-feedback), so a
-  later push to a pull request cancels the run it supersedes and nothing else is cancelled. A
-  release run never cancels.
+  later push to a pull request cancels the run it supersedes and nothing else is cancelled. Release
+  runs wait in line, with `queue: max`, so none is cancelled or dropped.
 
 ### Pinning A Release
 
@@ -372,6 +382,8 @@ when its pin does.
   version each caller pins stays true.
 - **No moving tag, such as `v1`.** A tag that moves changes what every caller of it runs, with
   nothing in the caller to review, and can take away a workflow a caller still names.
+- **Add beside, rather than replace.** A new input, workflow or output next to the old one breaks
+  nobody, so callers move in their own time, and a MAJOR stays rare.
 - **A breaking change is marked** as [Conventional Commits](Conventional-Commits.md) sets out, and
   raises the version as Releases & Versioning sets. For `.github`, a change is breaking when it
   removes or renames a workflow, an input, an output or a called job, which renames its check; moves
