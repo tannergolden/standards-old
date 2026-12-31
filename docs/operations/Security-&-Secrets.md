@@ -111,6 +111,29 @@ Every secret also follows these rules:
 - **Treat masking as a safety net, not a guarantee.** Delete a secret that reaches a log, and handle
   it as [When A Secret Leaks](#-when-a-secret-leaks) sets out.
 
+### The Release Key
+
+GitHub signs no tag a workflow makes, so the release workflow signs each version's tag with an SSH
+key the account keeps for that alone:
+
+- **It signs releases and nothing else.** Add its public half to the account as a signing key, never
+  as one to sign in with, and never use the key you sign your own commits with. A leaked copy could
+  then sign as you, but not push.
+- **It has no passphrase and no expiry date**, since nobody is there to type one, and a signature
+  has to stay valid as long as its release. Replace it at once if it may have leaked.
+- **It lives in one environment of its own**, `release-signing`, as the secret
+  `RELEASE_SIGNING_KEY`, which only runs on `Preview` and `Release` may use. Keep it apart from the
+  environments a project deploys to: GitHub ignores case in their names, so `release` and `Release`
+  are the same one.
+- **The settings workflow copies it.** You save it once, in `.github`, and each repository gets its
+  copy from there, a replacement too.
+- **An old key stays on the account** as a signing key after you replace it, or GitHub stops
+  verifying the tags it signed. Remove it only where it leaked.
+- **A repository whose releases a machine installs and runs holds no copy.** Its owner signs each
+  tag, as
+  [Signing A Tag By Hand](../distribution/Releases-&-Versioning.md#signing-a-tag-by-hand) sets out,
+  so no workflow can put code on that machine.
+
 How a workflow is written, pinned and given its permissions belongs to
 [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md).
 
@@ -130,7 +153,11 @@ Every token, key and account gets the least access, and the shortest life, that 
 | A server that reads one repository      | A read-only deploy key                                                              | It reaches one repository, but never expires, so remove it once unused                                     |
 | Git and the GitHub API on your machine  | GitHub CLI, or a credential helper such as Git Credential Manager                   | They sign you in and keep the credential, so you never paste a token                                       |
 
-- **Give every token the fewest permissions and repositories that work, and an expiry.**
+- **Give every token the fewest permissions and repositories that work, and an expiry.** The
+  settings workflow's token reaches every repository, so it lives in an environment only the default
+  branch may use, and
+  [its page](https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md)
+  lists each permission it needs and why.
 - **Use a classic personal access token only where no other kind works.** It reaches every
   repository you can.
 

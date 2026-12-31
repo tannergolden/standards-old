@@ -72,8 +72,14 @@ account's [`.github` repository](https://github.com/tannergolden/.github), as
 [Repository Hygiene](Repository-Hygiene.md) sets out. GitHub serves them only from a public `.github`
 repository, so that one stays public.
 
-Everything else on the settings pages, such as Pages, webhooks, environments and deploy keys, is
-wiring a project sets for itself.
+- **Two environments for releases**: `release-signing`, which holds a copy of the release key, and
+  `major-release`, whose reviewer approves a MAJOR
+  ([Security & Secrets](Security-&-Secrets.md#the-release-key)).
+
+Everything else on the settings pages, such as Pages, webhooks, other environments and deploy keys,
+is wiring a project sets for itself. What a repository ships is no setting: it goes in
+`.github/versioning.yml`, as
+[Releases & Versioning](../distribution/Releases-&-Versioning.md#what-counts-as-shipped) sets out.
 
 ---
 
