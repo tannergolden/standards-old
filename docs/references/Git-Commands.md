@@ -408,8 +408,9 @@ git reset --keep origin/<tier>
 
 ## 🚀 Tagging A Release
 
-[Releases & Versioning](../distribution/Releases-&-Versioning.md) sets when `Release` is tagged and
-how the tag is named. Run these on `Release` after the merge you release:
+The release workflow signs and pushes each version's tag.
+[Signing A Tag By Hand](../distribution/Releases-&-Versioning.md#signing-a-tag-by-hand) sets when a
+person does it instead. Run these on `Release` after the merge, or on `Preview` for a candidate:
 
 ```bash
 git switch Release
