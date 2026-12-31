@@ -168,16 +168,15 @@ repository admin role, set to **Always allow**.
 Once a release tag exists, nobody moves it, the owner included. A version names one commit for good,
 so whoever pins it gets the same code every time. Deletion is blocked too, because a tag deleted and
 created again could name another commit. Creating one stays open to anyone with write access, since
-each release adds one.
+each release adds one, and the release workflow is what adds it.
 
 The bypass exempts an admin from all three rules, moving a tag included, so the owner uses it for
 two things only, and never to move a tag:
 
-- **A tag the release check refused**, which never had a release: delete it and tag that version
-  again on the right commit. Where no other repository pins this one's tags, leaving it in place
-  works too, since the next tag moves past its number. Where others do, delete it before it is seven
-  days old: once its cooldown passes, Dependabot can offer it to them, though it has no release.
-  After that, first move any pin already on it.
+- **A tag that never had a release**, such as one signed by hand on the wrong commit: delete it and
+  tag that version again on the right one. Where other repositories pin this one's tags, do it
+  before the tag is seven days old: once its cooldown passes, Dependabot can offer it to them. After
+  that, first move any pin already on it.
 - **A release published by mistake:** delete the release, then its tag, and tag that version again.
   Do it only before anyone pins that version: a caller already pinned keeps the old commit, and its
   version comment would no longer match the tag.

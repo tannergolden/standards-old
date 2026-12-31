@@ -1,8 +1,8 @@
 <!--
 title: '🚢 RELEASES & VERSIONING'
-description: 'How every repository on this account numbers, tags, describes, ships and rolls back a release. Read it before you cut a release, write release notes or deprecate anything others depend on.'
+description: 'How every repository on this account counts, tags, describes, ships and rolls back a release. Read it before you cut a release, write release notes or deprecate anything others depend on.'
 type: standard
-keywords: [semver, semantic versioning, calver, changelog, release notes, git tag, rollback, deprecation]
+keywords: [semver, semantic versioning, calver, version count, release candidate, changelog, release notes, git tag, signing key, rollback, deprecation]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -31,6 +31,9 @@ GitHub release, with its notes and everything built from it. This standard sets 
 the tag, the notes, what a release ships, deprecation and rollback. How a change reaches `Release`
 is set in [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md), and how it is built
 and deployed in [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md).
+
+A person decides what is released and when, by merging a promotion or a hotfix. The workflows do the
+rest: they count the version, write the notes, sign the tag and publish.
 
 ---
 
@@ -62,37 +65,95 @@ The changes since the previous release set the next version, and their
 | Any other change to what ships, such as `fix`, `perf` or `refactor`                      | PATCH      | `fix(auth): 🐛 refresh expired tokens`          |
 | Nothing that ships, such as `docs`, `test` or `ci` alone                                 | No release | `ci(build): ⚙️ cache the toolchain`             |
 
-The largest bump wins. A MINOR resets PATCH to `0`, and a MAJOR resets both. A dependency update
-counts as what it changes for your users: a fix is a PATCH, a feature a MINOR and a break a MAJOR.
-A `docs` or `ci` change to a file that ships, such as a reusable workflow or a script it runs, is a
-PATCH at least.
+A dependency update counts as what it changes for your users: a fix is a PATCH, a feature a MINOR
+and a break a MAJOR. A `docs` or `ci` change to a file that ships, such as a reusable workflow or a
+script it runs, is a PATCH at least.
 
-Each pull request carries its bump as a `semver:` label, set from its title, as
-[Repository Labels](../references/Repository-Labels.md) describes, so the release counts what each
-merged pull request says. A commit no pull request merged counts by its own title.
+### The Count
+
+The version is counted, never chosen. Each pull request carries its bump as a `semver:` label, which
+a workflow sets from its title and from what its files ship, as
+[Repository Labels](../references/Repository-Labels.md#semantic-versioning) describes. The count
+starts at the last full release and takes the pull requests merged since, in the order they merged:
+
+- **Each PATCH and each MINOR moves its number by one**, and a MINOR takes PATCH back to `0`. So two
+  features and then three fixes take `1.4.0` to `1.6.3`.
+- **The first MAJOR makes it the next `X.0.0`**, once for all the release holds.
+- **Each pull request counts once**, whichever branch it merged into first. A commit no pull request
+  merged counts by its own title and files.
+- **Promotions, back-merges and the first commit count for nothing**, since the changes they carry
+  have labels of their own.
+
+So a version can skip numbers no release had. That is as it should be: the number says how much
+changed, not how often a release went out.
+
+To change a version, correct the label that is wrong, before the release. A label the repository's
+administrator sets by hand wins over the workflow's.
+
+### What Counts As Shipped
+
+Everything a pull request changes counts, unless the repository says it ships nothing. Each
+repository says so once, in `.github/versioning.yml`:
+
+| Key             | Lists                                                                                          |
+| :-------------- | :--------------------------------------------------------------------------------------------- |
+| `not-shipped`   | The files that only support the work, such as tests, or documentation where that is no product |
+| `offers`        | The files others rely on by name: one added is a feature, and one removed or renamed a break   |
+| `version-files` | The files that hold the version itself, so that changing only the version counts for nothing   |
+| `start-from`    | The version to count from, where the last tag follows another scheme                           |
+
+A folder nobody listed is released, never missed. A repository that ships documentation leaves
+`docs/` off the first list.
 
 ### Initial Development
 
-Major version zero is for initial development, and anything in it may change at any time. Start at
-`0.1.0`. Until `1.0.0`, a breaking change bumps MINOR and anything else bumps PATCH, which is how
-npm and Cargo read a `0.y.z` range. Release `1.0.0` once anyone runs it in production or builds on
-its public API.
+Major version zero is for initial development, and anything in it may change at any time. The labels
+mean the same there as later: a feature is a MINOR and a fix a PATCH. A break is only a MINOR until
+`1.0.0`, since nothing is promised yet.
 
-The first version is chosen, never counted from the changes before it: no one held a release those
-changes could break, and a count measures how the work was split, not how settled it is.
+**The first release holds the repository's foundation**: enough of what the project is for that
+someone could use it. Whoever owns the repository decides when that is so, by opening the first
+promotion into `Preview`. The count then gives its number, starting from `0.0.0` with the first pull
+request. A repository that took forty pull requests to get there may well start at `0.30.2`.
+
+Release `1.0.0` once anyone runs it in production or builds on its public API.
+
+### Who Picks A Major
+
+A MAJOR is a decision, `1.0.0` included, so no workflow makes one:
+
+- **The owner sets `semver: major`** by hand. A workflow may only suggest it, where a change removes
+  or renames something users rely on.
+- **From `1.0.0` on, such a change cannot merge** until it breaks nothing, its description says why
+  it breaks nobody, or the owner sets the label.
+- **The owner approves it once more** before the first candidate of a MAJOR is tagged, in the
+  `major-release` environment. A repository whose plan has no required reviewers has that tag signed
+  by the owner instead.
+
+Prefer the change that breaks nothing, such as a new option beside the old one. A MAJOR should be
+rare.
 
 ### Pre-Releases
 
-Each candidate's tag carries a pre-release version: `1.4.0-rc.1`, then `1.4.0-rc.2`. It sorts before
-`1.4.0`, promises no compatibility, and is published as a pre-release on GitHub. The release check
-compares the release with its last candidate's tag, and with nothing where there is none, so every
-candidate gets one. Candidates count up from `rc.1`, past a refused one whose tag stays, and the
-release ships the code of its last candidate.
+Each promotion into `Preview` publishes a candidate, as a pre-release on GitHub. Its tag carries the
+version it would be released as, and a count: `1.4.0-rc.1`, then `1.4.0-rc.2`. It sorts before
+`1.4.0` and promises no compatibility.
 
-A candidate for a MINOR or MAJOR runs where real users run it, and soaks for a time the README
-states, such as three days, with no new problem before its release. A problem means a fix and a new
-candidate, which starts the time again. A count of candidates says nothing about readiness; a real
-run over a stated time does.
+- **A candidate's number is taken.** Where more changes join, the count moves on, and the next
+  candidate is one of the higher version, such as `1.5.0-rc.1`. It never goes below an earlier
+  one's.
+- **A later candidate replaces one that waits.** The earlier one stays published, is never released
+  in full, and its notes name the one that took its place.
+- **A release ships its candidate**, the code and the files alike.
+- **A candidate can be passed over.** Closing its release issue skips the full release, as
+  [The Release Issue](#the-release-issue) sets out.
+
+From `1.0.0` on, a candidate for a MINOR or MAJOR of anything others depend on soaks for seven days
+where real users run it, with no new problem, before its release. A problem means a fix and a new
+candidate, which starts the time again. The owner may waive the wait for a candidate that is
+thoroughly tested, with a line in the promotion's description that starts with `Soak waived:` and
+gives the reason. A count of candidates says nothing about readiness; a real run over a stated time
+does.
 
 ### Calendar Versions
 
@@ -102,9 +163,10 @@ at `0` each month, such as `2026.12.0`, then `2026.12.1`. Leave the month unpadd
 stays valid SemVer and sorts like one.
 
 CalVer says nothing about breaking changes, so anything with a public API stays on SemVer. The API a
-service offers keeps its own version, as
-[API Design & Versioning](../technical/API-Design-&-Versioning.md) sets out. A repository chooses
-its scheme at its first release and keeps it.
+service offers keeps its own version, as [API Design &
+Versioning](../technical/API-Design-&-Versioning.md) sets out. A repository chooses its scheme at
+its first release and keeps it. The shared workflows count SemVer alone, so a repository on CalVer
+tags and publishes its releases by hand.
 
 ---
 
@@ -113,28 +175,32 @@ its scheme at its first release and keeps it.
 Each release is one annotated, signed tag, named `v` and the version: `v1.4.0`. The `v` belongs to
 the tag's name; the version is `1.4.0`, which is what manifests and registries carry.
 
-- **Annotated and signed.** `git tag -s` signs the tag with the SSH or GPG key that signs your
-  commits, and GitHub shows it as Verified. Annotated tags are Git's tags for releases, and
-  `git describe` skips lightweight ones by default.
-- **On `Release`, after the merge.** Tag the commit that the merge left on `Release`: the merge
-  commit of a promotion from `Preview`, or the squash commit of a hotfix. A pre-release tag goes on
-  the `Preview` commit it was built from.
+- **Annotated and signed.** The release workflow signs it with the account's
+  [release key](../operations/Security-&-Secrets.md#the-release-key), and publishes nothing until
+  GitHub shows the tag as Verified. Annotated tags are Git's tags for releases, and `git describe`
+  skips lightweight ones by default.
+- **On the commit the merge left.** That is the merge commit of a promotion, or the squash commit of
+  a hotfix. A candidate's tag goes on `Preview`, and a full release's on `Release`.
+- **After the checks and the build.** A build that fails then leaves no tag, and uses up no version.
 - **Nothing but the version.** No branch name, date or commit hash goes in a tag: the release
   records them.
-- **The version is set before the build.** A candidate is built once, before its tag exists, so a
-  pull request sets the version where the build reads it, such as `package.json`, before the
-  promotion into `Preview`. That version is the release's own, such as `1.4.0`, for its candidates
-  too: a candidate's tag only adds `-rc.N`, since the release ships its last candidate's code. The
-  repository's own build compares the tag's version, without any `-rc.N`, with the one in its
-  manifest and fails when they differ, since `.github`'s release check reads no manifest.
+- **The build writes the version in.** The release workflow counts the version first and hands it to
+  the repository's build, such as `1.4.0`, for a candidate too: its files ship as the release's, so
+  they never say `-rc.N`. No pull request has to set it. Where a file in the repository must hold
+  the version, list it under `version-files`.
 - **Protected.** A tag ruleset on `v*.*.*` blocks updating and deleting every version tag
   ([Branch Protection](../operations/Branch-Protection.md)). Only a repository admin may bypass it:
-  to delete a tag the release check refused, which never had a release, or a release published by
-  mistake with its tag, and tag that version again
+  to delete a tag that never had a release, or a release published by mistake with its tag, and
+  release that version again
   ([Branch Protection](../operations/Branch-Protection.md#the-release-tags-ruleset)).
 
-Tag from an up-to-date `Release`, then push that one tag. Never push with `--tags`, which pushes
-every tag in your clone:
+### Signing A Tag By Hand
+
+A person signs the tag where the workflow cannot: in a repository that holds no release key, such as
+one whose releases other machines install and run, and for a MAJOR no reviewer can be asked about.
+The release run stops there and says which commit to tag. Sign it, push that one tag, then run the
+job again: it verifies the tag and carries on. Never push with `--tags`, which pushes every tag in
+your clone:
 
 ```bash
 git switch Release
@@ -143,23 +209,15 @@ git tag -s v<version> -m "Release <version>"
 git push origin tag v<version>
 ```
 
-`git tag -v v<version>` checks the signature. With no release workflow, create the draft release
-from the pushed tag by hand:
-
-```bash
-gh release create v<version> --verify-tag --draft --generate-notes
-```
-
-`--verify-tag` stops the command if the tag is missing; without it, `gh` tags the default branch,
-which is never `Release`.
+`git tag -v v<version>` checks the signature. For a candidate, switch to `Preview` instead, and give
+the tag its `-rc.N`.
 
 > [!CAUTION]
 > A released version's tag never moves, and is never deleted or reused. Git never changes a tag
 > someone has already fetched, so two people would hold different code under one version. A wrong
-> release is answered with the next version. A tag the release check refused never had a release:
-> delete it through the ruleset's bypass, and tag that version again on the right commit. Where no
-> other repository pins this one's tags, you may leave it instead, and the next tag moves past its
-> number. Elsewhere, Dependabot can offer it, though it has no release.
+> release is answered with the next version. A tag on the wrong commit that never had a release is
+> the exception: delete it through the ruleset's bypass, and tag that version again on the right
+> one.
 
 A repository that publishes a GitHub Action may also keep a major tag, such as `v2`, tied to no
 release. It moves to each release in its line, as GitHub's guide for actions describes. Move it with
@@ -178,10 +236,9 @@ request is squash-merged, so its title becomes one Conventional Commit, and the 
 write it for them, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out.
 Promotions land by merge commit, so every one of those commits reaches `Release` between two tags.
 
-The notes open with a summary a person writes: what changed for the reader, whether to upgrade, and
-anything they must do. The changes follow, grouped by kind, most urgent first:
+The changes are grouped by kind, most urgent first:
 
-1. **What the reader must act on:** **breaking changes**, each with the steps to move, then
+1. **What the reader must act on:** **major changes**, each with the steps to move, then
    **security fixes**, each linked to its security advisory
    ([Security & Secrets](../operations/Security-&-Secrets.md)), then **deprecations**, each with its
    replacement and the MAJOR that removes it.
@@ -193,11 +250,14 @@ anything they must do. The changes follow, grouped by kind, most urgent first:
 An empty group is left out, and so are changes no user can see: tests, CI, formatting and
 refactoring. So are promotions, whose pull requests are listed already.
 
-A tool gathers the changes: a changelog tool that reads the Conventional Commits, or GitHub's
-generated release notes. GitHub's list the merged pull requests, credit the contributors and link
-the full changelog, and `.github/release.yml` sorts them into these groups by label
-([Repository Labels](../references/Repository-Labels.md)). Either way, a person writes the summary
-and reads every line before the release is published.
+The release workflow writes the notes, in the form GitHub gives its own: each change with its author
+and its pull request, sorted by label into the groups `.github/release.yml` lists
+([Repository Labels](../references/Repository-Labels.md)). It lists every change since the last full
+release, since GitHub's own would start at the last candidate, and leave out what that one held.
+
+So the pull request is where the notes are written. A change its users must act on says in its
+description what they do. The owner may add a summary on top, in the draft or later: what changed
+for the reader, whether to upgrade, and anything they must do.
 
 The releases page is the changelog: one entry for every version, each with its date. A repository
 whose package is installed from a registry may also keep `CHANGELOG.md`, generated from the same
@@ -212,81 +272,104 @@ missed a breaking change, add it.
 Release often, in small batches: the fewer changes a release carries, the cheaper it is to roll
 back.
 
-1. **Choose the version** from the changes on `Development` since the previous tag, by the
-   [bump table](#-version-numbers). A check on each promotion pull request comments the version its
-   merged pull requests' labels lead to, and a person confirms it. A pull request sets it, without
-   any `-rc.N`, where the build reads it.
-2. **Promote** `Development` into `Preview` by pull request. CI builds the candidate once, attaches
-   its assets, SBOMs and attestations to the draft release of that version, and deploys it. Tag the
-   merge commit `-rc.N`, as the version comment shows, and publish its pre-release: step 6 compares
-   the release with that tag, and with nothing where there is none.
+1. **Take the offer.** Once enough waits on `Development`, [the release issue](#the-release-issue)
+   links a promotion into `Preview`, with its title and description filled in. A note on the pull
+   request gives the version it leads to, and each change with what it counts as.
+2. **Promote** `Development` into `Preview`. The merge publishes the candidate, with nothing left to
+   do by hand. Where the repository deploys, the candidate is deployed there too.
 3. **Validate** the candidate on `Preview`, as
    [Validate The Candidate](Continuous-Integration-&-Delivery.md#validate-the-candidate) sets out.
 4. **Promote** `Preview` into `Release` by pull request, with the checklist below in its
-   description.
-5. **Tag** the merge commit on `Release` and push the tag, as [Tags](#-tags) shows.
-6. **Check**: CI confirms that the tag's tree matches the one the last candidate's `-rc.N` tag
-   marks, and fails the release if not. The draft's generated notes list the merged pull requests.
-   GitHub refuses to let CI's `GITHUB_TOKEN` create or edit a release whose target commit adds or
-   changes a file under `.github/workflows/` against the default branch, so for such a release a
-   person creates the draft or fills in its notes, with Generate release notes on the draft's page.
-7. **Publish**: write the summary, check every group and every asset, then publish the draft.
-   Where Discussions is on, publishing starts the release's discussion in Announcements, where
-   users ask about it. A pre-release starts none, since a candidate is there to be validated, not
-   announced.
-8. **Watch** the release where it runs, ready to roll it back.
+   description. Its check passes only where the latest commit on `Preview` is a published candidate
+   that holds every hotfix, so the merge leaves exactly what was tried.
+5. **Watch** the release where it runs, ready to roll it back.
 
-A person signs the tag and publishes the release, and CI builds and drafts, so no signing key ever
-lives in CI. The release ships the very artifact `Preview` validated, never a second build of it.
+Each merge starts one release run, and the runs wait in line, since each version is counted from the
+tags before it. A run works in this order:
 
-The following shows who does what in a release, from the promotion into `Preview` to watching the
-release:
+1. **Count** the version and open a draft release with the notes.
+2. **Build**, for a candidate or a hotfix: the repository's own job adds its files, SBOMs and
+   attestations to the draft. A full release takes its candidate's files instead, never a second
+   build.
+3. **Wait** until every workflow the merge started has passed.
+4. **Sign the tag**, push it, and confirm that GitHub shows it as Verified.
+5. **Publish** the draft: a candidate as a pre-release, and a full release as the latest one.
+6. **Deploy** a full release, where the repository has something to deploy.
+7. **Announce** a full release in Discussions, where that is on, and clear the status label of each
+   issue it ships. A candidate is announced nowhere: it is there to be tried.
+
+A step that fails stops the run before anything later happens. Run the job again once its cause is
+gone, and it carries on where it stopped.
+
+The following shows who does what in a release, from the offer to the deploy:
 
 ```mermaid
 sequenceDiagram
     accTitle: Who does what in a release
-    accDescr: The owner promotes Development into Preview. CI builds the candidate once, attaches it to a draft release and deploys it to Preview. The owner tags the candidate and publishes its pre-release. Once it is validated on Preview, the owner promotes Preview into Release and pushes a signed tag on the merge commit. CI checks that the tag's tree matches the candidate's tag and fills in the draft's notes. The owner writes the summary and publishes the release, and CI deploys the same assets to production.
+    accDescr: The release issue offers a promotion, and the owner merges Development into Preview. The release run counts the version, builds the candidate, signs its tag and publishes a pre-release, and the issue then offers the next step. Once the candidate is validated on Preview, the owner merges Preview into Release. The release run gives the full release its candidate's files, signs the tag, publishes and deploys, and closes the issue.
     actor Owner
     participant GitHub
-    participant CI
+    participant Run as Release run
+    GitHub->>Owner: The release issue offers a promotion
     Owner->>GitHub: Promote Development into Preview
-    GitHub->>CI: Merge on Preview
-    CI->>GitHub: Candidate on a draft release
-    CI->>CI: Deploy to Preview
-    Owner->>GitHub: Tag the candidate and publish its pre-release
-    CI->>CI: Validate the candidate on Preview
+    GitHub->>Run: Merge on Preview
+    Run->>Run: Count, draft, build and wait for the checks
+    Run->>GitHub: Signed tag and pre-release
+    GitHub->>Owner: The issue offers the full release
+    Owner->>Owner: Validate the candidate on Preview
     Owner->>GitHub: Promote Preview into Release
-    Owner->>GitHub: Push the signed tag
-    GitHub->>CI: Tag on Release
-    CI->>GitHub: Tree checked, notes drafted
-    Owner->>GitHub: Write the summary and publish
-    GitHub->>CI: Release published
-    CI->>CI: Deploy the same assets to production
+    GitHub->>Run: Merge on Release
+    Run->>Run: Count, and take the candidate's files
+    Run->>GitHub: Signed tag and full release
+    Run->>Run: Deploy the same files to production
+    Run->>GitHub: Close the release issue
 ```
 
 The checklist, to copy into the promotion pull request:
 
 - [ ] Every check is green on `Preview`, and the candidate works where it will run.
-- [ ] The version matches the changes since the previous release.
-- [ ] Every breaking change and deprecation has its steps written down for the notes.
+- [ ] The version in the note matches the changes since the previous release.
+- [ ] Every breaking change and deprecation says what its users do about it.
 - [ ] The previous release can be deployed again, and works with any data this one changes.
 - [ ] Someone who can roll back will watch the release after it ships.
+
+### The Release Issue
+
+One issue follows each release from the first promotion to the last. It names the next step, with a
+link that opens the pull request filled in, and a workflow keeps it up to date and closes it once
+the release is out. Nobody has to remember that a release waits, and nothing is merged for them:
+
+- **It offers a promotion on Mondays**, once five changes that ship wait, or one has waited four
+  weeks. A security fix is offered at once.
+- **It offers nothing before the first promotion** into `Preview` was opened, which is the owner's
+  decision alone.
+- **It names what holds a release up**: a hotfix not merged back, or a run that failed.
+- **Closing it by hand sets the step aside**, with no reason needed. While a candidate waits, that
+  skips its full release: it stays a pre-release, and its changes go into the next candidate.
+  Reopening the issue undoes that. Only an administrator's close counts.
 
 ### Hotfixes
 
 A hotfix follows [Hotfixes](Branching-Strategy-&-Workflow.md#-hotfixes) in Branching Strategy &
-Workflow, and its pull request sets the next version, a PATCH under SemVer. When a candidate of that
-PATCH is already released, that version's release must ship the candidate's code, so the hotfix
-takes the next free PATCH: with `v1.0.0` and `v1.0.1-rc.1` released, the hotfix is `v1.0.2`. Once
-it merges into `Release`, tag it and release it as the steps above set out. With no candidate to
-promote, CI builds its assets once, from the tag.
+Workflow. Merging it into `Release` publishes it, like a promotion, as the next free PATCH: with
+`v1.0.0` and `v1.0.1-rc.1` released, the hotfix is `v1.0.2`. It has no candidate, so CI builds its
+files once, for the hotfix itself.
+
+A candidate that lacks the hotfix can no longer be released. Once the hotfix is merged back into
+`Development`, the release issue offers the promotion that takes its place.
+
+### When A Release Fails
+
+A run that fails before the tag has published nothing and used up no version. Run it again where the
+cause has passed. Where the code itself is at fault, fix it: a candidate's fix goes through
+`Development` and a new promotion, and a release's is a hotfix, which then carries what the failed
+release held.
 
 ### The Draft A Build Fills
 
-A build adds its files to the draft that already names the version's tag, with `gh release upload`,
-and `--clobber` replaces an earlier candidate's. It makes a draft only where there is none:
-`gh release create --draft` always makes another, and only one draft of a tag can be published. The
-other would keep its files or its notes out of the release.
+A build adds its files to the draft the release run opened, with `gh release upload`, and
+`--clobber`, so a run started again replaces them. It never makes a draft of its own, since the
+release run publishes only the one it opened.
 
 ---
 
@@ -296,7 +379,7 @@ A published release carries:
 
 - **The signed tag and the notes**, with the source archives GitHub adds to every release.
 - **The assets**, built once by CI and named with their version: the candidate `Preview` validated,
-  or a hotfix's build.
+  or a hotfix's build. A repository that builds nothing ships its source alone.
 - **A checksum for each asset.** GitHub computes every asset's SHA-256 digest at upload and shows
   it beside the asset. An asset also offered for download elsewhere ships with a checksums file,
   such as `SHA256SUMS`.

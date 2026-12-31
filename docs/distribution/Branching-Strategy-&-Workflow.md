@@ -266,7 +266,11 @@ development starts. Then, while the repository is in development, each release m
 2. **Validate the candidate on `Preview`**, as
    [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md) sets out.
 3. **Promote `Preview` into `Release`** by pull request, once the candidate passes.
-4. **Tag the release on `Release`**, as [Releases & Versioning](Releases-&-Versioning.md) sets out.
+
+Each merge publishes what it brings, with nothing left to do by hand: one into `Preview` a candidate,
+and one into `Release` a full release. The workflows count its version, sign its tag and publish it,
+as [Releases & Versioning](Releases-&-Versioning.md#-cutting-a-release) sets out. So merging a
+promotion is the decision to release.
 
 Four rules keep the tiers matched:
 
@@ -282,8 +286,16 @@ Four rules keep the tiers matched:
 
 A promotion into `Preview` carries a batch of finished work, so each candidate is worth validating
 and each release worth reading about. Every promotion needs significant changes or improvements to
-justify it:
+justify it.
 
+The [release issue](Releases-&-Versioning.md#the-release-issue) says when that is so, and links the
+promotion filled in. It offers one on Mondays, once five changes that ship wait on `Development`, or
+one has waited four weeks, and it offers a security fix at once. The owner may promote sooner, or
+later, by these rules:
+
+- **The first promotion into `Preview` is the owner's alone to call.** Open it once the repository's
+  foundation is in place, since it leads to the
+  [first release](Releases-&-Versioning.md#initial-development). Nothing is offered before it.
 - **Promote only for significant changes**: a new feature, or fixes and improvements that users of
   the release would notice, merged since the last promotion by pull requests labeled
   `semver: patch` or higher, as
@@ -299,6 +311,9 @@ justify it:
   than after each merge.
 - **Keep one promotion open per tier.** Open the next into a tier only once the last one into it has
   merged or closed.
+- **A promotion into `Preview` replaces a candidate that still waits there.** The later candidate
+  holds all the earlier one does, and only the later one can still be released. To release the
+  earlier one, promote it into `Release` first.
 - **Two fixes are the exception, and promote alone, at once**: a security fix, and a fix for a
   defect found on `Preview` or `Release`. A defect in `Release` too urgent even for that takes a
   [hotfix](#-hotfixes).
@@ -329,7 +344,7 @@ Signed-off-by: <your name and no-reply address>
 - **The body says what the merge brings and why now**: the pull requests merged into the lower tier
   since its last promotion, by number, and the reason to promote, such as development starting,
   changes worth releasing, or a candidate that passed validation. It ends with what follows, such
-  as a new default branch or a release tag.
+  as a new default branch or a release.
 - **The trailers come last**, as on the first commit: a `Co-Authored-By:` line for each AI that
   shaped it, then your sign-off, written in the box.
 
@@ -384,7 +399,7 @@ goes through `Development`.
 1. **Cut `hotfix/<topic>` from `Release`.**
 2. **Make the smallest change that fixes the defect**, with a test that fails without it. Each
    hotfix branch holds one defect.
-3. **Merge it into `Release` by pull request**, and tag the release.
+3. **Merge it into `Release` by pull request.** The merge publishes it as the next free PATCH.
 4. **Merge `Release` back into `Development`** at once. Cut `chore/back-merge-<x>-<y>-<z>` from
    `Development`, where `<x>-<y>-<z>` is the hotfix's version with hyphens for its dots, such as
    `chore/back-merge-1-4-1` for `v1.4.1`. Merge `Release` into it, so it is up to date, resolve any
@@ -392,8 +407,9 @@ goes through `Development`.
 5. **Clean up anything rushed later**, on a topic branch from the default branch.
 
 > [!IMPORTANT]
-> The back-merge comes before anything else is promoted. The next promotion then carries the fix to
-> `Preview`, and `Release` again matches what `Preview` validated, fix included.
+> The back-merge comes before anything else is promoted, and the check on a promotion fails until it
+> has landed. The next promotion then carries the fix to `Preview`, and `Release` again matches what
+> `Preview` validated, fix included.
 
 ---
 
@@ -404,7 +420,8 @@ goes through `Development`.
 - [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): what one pull request holds, and
   how it is reviewed and merged.
 - [Conventional Commits](Conventional-Commits.md): the types a branch name starts with.
-- [Releases & Versioning](Releases-&-Versioning.md): the tags and release notes on `Release`.
+- [Releases & Versioning](Releases-&-Versioning.md): how a merge into `Preview` or `Release` becomes
+  a release.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): the checks each pull
   request passes, and how a candidate on `Preview` is validated.
 - [Testing Strategy](Testing-Strategy.md): the failing test every fix brings, a hotfix included.

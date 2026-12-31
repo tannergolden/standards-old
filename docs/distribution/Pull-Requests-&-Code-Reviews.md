@@ -43,13 +43,16 @@ pull request written or reviewed with AI follows
 nothing that belongs in a change of its own. The system works after it merges. These rules size a
 topic branch's pull request; a promotion carries changes already reviewed.
 
-- **Aim for 100 to 400 changed lines, and split anything past about 1,000.** Lines added and
-  removed both count. A small change is reviewed sooner and more thoroughly, brings fewer bugs and
-  rolls back more cleanly. A reviewer may decline one for size alone.
-- **Count what a person reads.** Leave out lockfiles, generated files and files deleted whole,
-  which nobody reviews line by line.
-- **Files count too.** The more files a change spreads across, the less useful its review. A
-  mechanical change across many files, such as a rename, goes in a pull request of its own.
+- **Aim for under 250 changed lines, think about splitting from 500, and split anything past about
+  1,000.** Lines added and removed both count. A small change is reviewed sooner and more
+  thoroughly, brings fewer bugs and rolls back more cleanly. A reviewer may decline one for size
+  alone.
+- **Count what a person reads.** Leave out lockfiles, generated files and files deleted whole, which
+  nobody reviews line by line. Tests count half when they come with the change they test, since they
+  are read against it. A pull request of tests alone counts in full.
+- **Files count too.** The more files a change spreads across, the less useful its review: 20 or
+  more make it at least medium, and 50 or more at least large. A mechanical change across many
+  files, such as a rename, goes in a pull request of its own.
 - **A refactoring or a reformat goes in a pull request of its own**, ahead of the change that needs
   it. Mixed in, it hides the change in behavior, and once squashed the two cannot be reverted
   apart. A small cleanup in the lines you touch may stay.
